@@ -233,55 +233,52 @@ export function SelectionBag() {
           </div>
         </div>
 
-        <div className="flex shrink-0 flex-col-reverse gap-2 border-t bg-muted/20 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={clearAll}
-            className="w-full sm:w-auto"
-          >
+        <div className="flex shrink-0 flex-col-reverse gap-3 border-t bg-muted/20 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <Button variant="ghost" size="sm" onClick={clearAll} className="w-full sm:w-auto">
             Clear all
           </Button>
-          <Button onClick={() => setOpen(false)} className="w-full sm:w-auto">
-            Done
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="w-full sm:w-auto"
-            disabled={busy}
-            onClick={async () => {
-              setBusy(true)
-              try {
-                await downloadSelectionZip(selectedFonts)
-                toast.success("Selection ZIP downloaded")
-              } catch {
-                toast.error("Download failed")
-              } finally {
-                setBusy(false)
-              }
-            }}
-          >
-            <Download data-icon="inline-start" />
-            {busy ? "Preparing ZIP…" : "Download ZIP"}
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="w-full sm:w-auto"
-            onClick={async () => {
-              const url = `${window.location.origin}/compare?fonts=${selectedFonts.map((f) => f.id).join(",")}`
-              try {
-                await navigator.clipboard.writeText(url)
-                toast.success("Selection link copied")
-              } catch {
-                toast.error("Copy failed")
-              }
-            }}
-          >
-            <Share2 data-icon="inline-start" />
-            Share selection
-          </Button>
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full sm:w-auto"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true)
+                try {
+                  await downloadSelectionZip(selectedFonts)
+                  toast.success("Selection ZIP downloaded")
+                } catch {
+                  toast.error("Download failed")
+                } finally {
+                  setBusy(false)
+                }
+              }}
+            >
+              <Download data-icon="inline-start" />
+              {busy ? "Preparing ZIP…" : "Download ZIP"}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full sm:w-auto"
+              onClick={async () => {
+                const url = `${window.location.origin}/compare?fonts=${selectedFonts.map((f) => f.id).join(",")}`
+                try {
+                  await navigator.clipboard.writeText(url)
+                  toast.success("Selection link copied")
+                } catch {
+                  toast.error("Copy failed")
+                }
+              }}
+            >
+              <Share2 data-icon="inline-start" />
+              Share selection
+            </Button>
+            <Button onClick={() => setOpen(false)} size="sm" className="w-full sm:w-auto">
+              Done
+            </Button>
+          </div>
         </div>
       </DialogContent>
     </Dialog>
