@@ -1,0 +1,46 @@
+---
+import Layout from "@/layouts/main.astro"
+import { fontsById, staticFontUrl, trendingFonts } from "@/lib/fonts"
+
+const posters = trendingFonts(12).map((font, index) => {
+  const headlines = ["Design systems", "Editorial pages", "Product interfaces", "Posters & covers", "Code, set well", "Brand marks", "Newsletters", "Dashboards", "Landing pages", "Books & longform", "Mobile apps", "Type specimens"]
+  return { font, headline: headlines[index % headlines.length] }
+})
+
+const faces = posters
+  .map(({ font }) => {
+    const weight = font.weights.includes(400) ? 400 : (font.weights[0] ?? 400)
+    const url = font.variable
+      ? `https://cdn.jsdelivr.net/fontsource/fonts/${font.id}:vf@latest/latin-wght-normal.woff2`
+      : staticFontUrl(font, weight, "normal", font.defSubset ?? "latin")
+    return `@font-face { font-family: 'Poster-${font.id}'; src: url('${url}'); font-display: swap; }`
+  })
+  .join("\n")
+---
+
+<Layout title="Fonts in use · Fontora" description="Specimen posters set in popular open-source families from the Fontora catalog.">
+  <div class="py-10 md:py-16">
+    <style set:html={faces}></style>
+    <header class="mb-10 max-w-2xl">
+      <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">Fonts in use</h1>
+      <p class="mt-4 text-lg text-muted-foreground">Poster specimens set live in each family. Open a poster to reach the full specimen and embed code.</p>
+    </header>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        posters.map(({ font, headline }) => (
+          <a href={`/fonts/${font.id}/`} class="group rounded-lg border p-8 transition-colors hover:bg-accent/50">
+            <p class="text-3xl leading-tight break-words" style={`font-family: 'Poster-${font.id}'`}>
+              {headline}
+            </p>
+            <p class="mt-6 text-sm text-muted-foreground">
+              {font.family} · {font.category}
+            </p>
+          </a>
+        ))
+      }
+    </div>
+    <p class="mt-8 text-sm text-muted-foreground">
+      Posters render with catalog files from the Fontsource CDN. Families: {posters.map((p) => fontsById.get(p.font.id)?.family).filter(Boolean).join(", ")}.
+    </p>
+  </div>
+</Layout>

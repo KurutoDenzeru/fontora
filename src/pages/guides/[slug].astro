@@ -1,0 +1,121 @@
+---
+import Layout from "@/layouts/main.astro"
+
+export function getStaticPaths() {
+  const guides: Record<string, { title: string; intro: string; sections: Array<{ heading: string; body: string[] }>; snippet: string }> = {
+    pairing: {
+      title: "Pairing fonts that work",
+      intro:
+        "A strong pair contrasts in one dimension and agrees in another. Serif body text with a quiet sans for interface chrome is the classic safe pattern.",
+      sections: [
+        {
+          heading: "Contrast first",
+          body: [
+            "Pick one expressive face and one neutral face. Two loud display faces fight for the same headline.",
+            "Match the x-height and rhythm before you match the style. Mismatched proportions tire readers on long pages.",
+          ],
+        },
+        {
+          heading: "Use the catalog pairings",
+          body: [
+            "Each family page on Fontora lists pair suggestions. Treat the list as a starting point, then test at real body sizes.",
+            "Set headings at 1.5 to 2 times body size. Keep line length near 45 to 75 characters for reading comfort.",
+          ],
+        },
+      ],
+      snippet: `font-family: 'Inter', Arial, sans-serif;\nfont-family: 'Playfair Display', Georgia, serif;`,
+    },
+    "variable-fonts": {
+      title: "Variable fonts, in practice",
+      intro:
+        "One variable file can carry a full weight range. The browser interpolates along each axis you set.",
+      sections: [
+        {
+          heading: "Axes cover weight, width, and optical size",
+          body: [
+            "The wght axis drives weight. The wdth axis drives width. The opsz axis tunes letterforms for a given size.",
+            "Fontora specimen tabs expose every axis as a slider. Copy the generated CSS straight into your stylesheet.",
+          ],
+        },
+        {
+          heading: "Ship one file",
+          body: [
+            "A variable WOFF2 file often weighs less than three static weights. Serve the variable file and drop the static set.",
+            "Keep font-display: swap so text paints with a fallback face while the variable file loads.",
+          ],
+        },
+      ],
+      snippet: `.headline {\n  font-variation-settings: "wght" 700, "opsz" 40;\n}`,
+    },
+    "self-hosting": {
+      title: "Self-hosting open fonts",
+      intro:
+        "Self-hosting removes a third-party request and gives you full control over caching and subsetting.",
+      sections: [
+        {
+          heading: "Download once",
+          body: [
+            "Use the Download button on any family page. Fontora packs the WOFF2 files into one ZIP archive.",
+            "Keep only the weights your interface renders. Extra files cost bytes on every cold load.",
+          ],
+        },
+        {
+          heading: "Declare each face",
+          body: [
+            "One @font-face rule per weight, with font-display: swap and a latin subset file name.",
+            "Preload the single weight used above the fold. Preloading ten files hurts more than it helps.",
+          ],
+        },
+      ],
+      snippet: `@font-face {\n  font-family: 'Inter';\n  src: url('/fonts/inter-latin-400-normal.woff2') format('woff2');\n  font-weight: 400;\n  font-display: swap;\n}`,
+    },
+    licensing: {
+      title: "Open font licenses",
+      intro:
+        "Every Fontora family ships under OFL 1.1, Apache 2.0, or UFL 1.0. All three permit commercial use.",
+      sections: [
+        {
+          heading: "OFL 1.1",
+          body: [
+            "You may use, study, modify, and redistribute the font, including in commercial products. You may not sell the font files alone.",
+            "Modified versions must keep the license and a notice. Reserved font names stay reserved unless the author releases them.",
+          ],
+        },
+        {
+          heading: "Apache 2.0 and UFL 1.0",
+          body: [
+            "Apache 2.0 adds an express patent grant. UFL 1.0 mirrors OFL terms for the Ubuntu family set.",
+            "Keep the license text with redistributed files. Fontora family pages link the full text for each family.",
+          ],
+        },
+      ],
+      snippet: `/* Keep LICENSE text beside redistributed font files. */`,
+    },
+  }
+  return Object.entries(guides).map(([slug, guide]) => ({ params: { slug }, props: { guide } }))
+}
+
+const { guide } = Astro.props
+---
+
+<Layout title={`${guide.title} · Fontora`} description={guide.intro}>
+  <article class="mx-auto max-w-3xl py-10 md:py-16">
+    <a href="/guides/" class="mb-8 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+      <span aria-hidden="true">&larr;</span> All guides
+    </a>
+    <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">{guide.title}</h1>
+    <p class="mt-5 text-lg leading-relaxed text-muted-foreground">{guide.intro}</p>
+    {
+      guide.sections.map((section) => (
+        <section class="mt-10">
+          <h2 class="text-2xl font-medium">{section.heading}</h2>
+          {section.body.map((paragraph) => (
+            <p class="mt-3 leading-relaxed text-muted-foreground">{paragraph}</p>
+          ))}
+        </section>
+      ))
+    }
+    <h2 class="mt-10 text-2xl font-medium">Copy-ready CSS</h2>
+    <pre class="mt-3 overflow-x-auto rounded-md bg-muted p-4 font-mono text-sm whitespace-pre"><code>{guide.snippet}</code></pre>
+  </article>
+</Layout>

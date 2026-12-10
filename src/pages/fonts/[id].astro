@@ -4,8 +4,8 @@ import FamilyTitle from "@/components/font-detail/family-title"
 import DetailTabs from "@/components/font-detail/detail-tabs"
 import PairingRow from "@/components/font-detail/pairing-row"
 import { SelectButton } from "@/components/select-button"
-import { fonts, fontsById, styleCount } from "@/lib/fonts"
 import { pairings } from "@/data/curation"
+import { pairCandidates, similarFonts, fonts, fontsById, styleCount } from "@/lib/fonts"
 import { Separator } from "@/components/ui/separator"
 import type { FontMeta } from "@/lib/fonts"
 
@@ -30,9 +30,12 @@ const summary = [
   ...(font.variable ? [`${axisCount} variable ${axisCount === 1 ? "axis" : "axes"}`] : []),
 ].join(", ")
 const description = `${summary}. Preview live specimens on Fontora.`
-const pairedFonts = (pairings[font.id] ?? [])
+const curatedPairs = (pairings[font.id] ?? [])
   .map((id) => fontsById.get(id))
   .filter((f): f is FontMeta => f !== undefined)
+const pairFill = pairCandidates(font, 4).filter((f) => !curatedPairs.some((p) => p.id === f.id))
+const pairedFonts = [...curatedPairs, ...pairFill].slice(0, 4)
+const similar = similarFonts(font, 8)
 
 const pageURL = new URL(Astro.url.pathname, Astro.site).href
 const pageSchema = {
@@ -53,7 +56,7 @@ const pageSchema = {
 }
 ---
 
-<MainLayout title={`${font.family} · Fontora`} description={description} schema={pageSchema}>
+<MainLayout title={`${font.family} · Fontora`} description={description} schema={pageSchema} ogImage={`/og/${font.id}.svg`}>
   <article class="py-10 md:py-14">
     <a
       href="/"
@@ -84,5 +87,19 @@ const pageSchema = {
         </section>
       </>
     )}
+
+    <Separator className="my-12" />
+    <section aria-labelledby="similar-heading">
+      <h2 id="similar-heading" class="mb-6 text-lg font-medium">Similar families</h2>
+      <div class="flex flex-wrap gap-2">
+        {
+          similar.map((f) => (
+            <a href={`/fonts/${f.id}/`} class="rounded-full border px-3 py-1.5 text-sm transition-colors hover:bg-accent">
+              {f.family}
+            </a>
+          ))
+        }
+      </div>
+    </section>
   </article>
 </MainLayout>

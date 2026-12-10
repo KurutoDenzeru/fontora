@@ -1,0 +1,35 @@
+---
+import Layout from "@/layouts/main.astro"
+import { SpecimenCard } from "@/components/catalog/specimen-card"
+import { collections } from "@/data/curation"
+import { fontsById, SPECIMEN_DEFAULT, type FontMeta } from "@/lib/fonts"
+
+export function getStaticPaths() {
+  return collections.map((collection) => ({
+    params: { slug: collection.slug },
+    props: { collection },
+  }))
+}
+
+const { collection } = Astro.props
+const members = collection.fontIds.map((id) => fontsById.get(id)).filter((f): f is FontMeta => f !== undefined)
+---
+
+<Layout title={`${collection.title} · Fontora`} description={collection.tagline}>
+  <div class="py-10 md:py-16">
+    <a href="/collections/" class="mb-8 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+      <span aria-hidden="true">&larr;</span> All collections
+    </a>
+    <header class="mb-10 max-w-2xl">
+      <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">{collection.title}</h1>
+      <p class="mt-4 text-lg text-muted-foreground">{collection.tagline}</p>
+    </header>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" role="list" aria-label={`${collection.title} families`}>
+      {
+        members.map((font) => (
+          <SpecimenCard font={font} previewText={SPECIMEN_DEFAULT} previewSize={40} client:visible />
+        ))
+      }
+    </div>
+  </div>
+</Layout>

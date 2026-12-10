@@ -20,6 +20,12 @@ export interface FontMeta {
   axes?: Record<string, FontAxis>
   lastModified: string
   license: string
+  designer?: string
+  popularity?: number
+  classifications?: string[]
+  stroke?: string
+  source?: string
+  version?: string
 }
 
 export const fonts = fontsData as FontMeta[]
@@ -50,6 +56,7 @@ export interface SidebarFilters {
   subset: string
   appearance: AppearanceTag[]
   minStyles: number
+  license: string
 }
 
 export const EMPTY_FILTERS: SidebarFilters = {
@@ -57,7 +64,16 @@ export const EMPTY_FILTERS: SidebarFilters = {
   subset: "all",
   appearance: [],
   minStyles: 1,
+  license: "all",
 }
+
+export const licenses: Array<{ id: string; count: number }> = (() => {
+  const counts: Record<string, number> = {}
+  for (const f of fonts) counts[f.license] = (counts[f.license] ?? 0) + 1
+  return Object.entries(counts)
+    .map(([id, count]) => ({ id, count }))
+    .sort((a, b) => b.count - a.count)
+})()
 
 /** Appearance tags derived from real axis metadata and family naming, not editorial guesswork. */
 export type AppearanceTag = "variable" | "rounded" | "condensed" | "wide" | "slanted"
@@ -203,7 +219,7 @@ export const EMBED_CDN_HOST = "https://cdn.fonts.coollabs.io"
 
 /** CSS2-compatible embed URL for user-facing copy-paste snippets. */
 export function embedCssUrl(
-  selected: Array<{ family: string; weights?: number[]; range?: [number, number] }>,
+  selected: Array<{ family: string; weights?: number[]; range?: [number, number]; text?: string }>,
 ): string {
   const params = selected
     .map(({ family, weights, range }) => {
@@ -214,10 +230,68 @@ export function embedCssUrl(
       return `family=${name}:wght@${sorted.join(";")}`
     })
     .join("&")
-  return `${EMBED_API_HOST}/css2?${params}&display=swap`
+  const text = selected.find((s) => s.text?.trim())?.text?.trim()
+  const textParam = text ? `&text=${encodeURIComponent([...new Set([...text])].join(""))}` : ""
+  return `${EMBED_API_HOST}/css2?${params}${textParam}&display=swap`
 }
 
-export type SortKey = "alpha" | "newest" | "styles"
+export function fontsourcePackage(font: Pick<FontMeta, "id" | "variable">): string {
+  return font.variable ? `@fontsource-variable/${font.id}` : `@fontsource/${font.id}`
+}
+
+export function npmInstallSnippet(selected: FontMeta[]): string {
+  const pkgs = [...new Set(selected.map(fontsourcePackage))]
+  return `npm install ${pkgs.join(" ")}`
+}
+
+export function fontCssImportSnippet(font: FontMeta): string {
+  return font.variable
+    ? `import "${fontsourcePackage(font)}";`
+    : `import "${fontsourcePackage(font)}/400.css";\nimport "${fontsourcePackage(font)}/700.css";`
+}
+
+export function cssVariableSnippet(selected: FontMeta[]): string {
+  const vars = selected.map((f) => `  --font-${f.id}: '${f.family}', ${fallbackStack(f.category)};`)
+  return `:root {\n${vars.join("\n")}\n}`
+}
+
+export function tailwindSnippet(selected: FontMeta[]): string {
+  const theme = selected.map((f) => `  --font-${f.id}: '${f.family}', ${fallbackStack(f.category)};`)
+  return `@theme {\n${theme.join("\n")}\n}\n\n/* Tailwind v3: extend fontFamily in tailwind.config */\n// fontFamily: { ${selected.map((f) => `'${f.id}': ['${f.family}', ${fallbackStack(f.category).split(", ")[0]}]`).join(", ")} }`
+}
+
+export function fontFaceSnippet(font: FontMeta, weights?: number[]): string {
+  if (font.variable) {
+    const url = variableFontUrl(font, "normal", font.defSubset ?? "latin")
+    const wght = font.axes?.wght
+    const range = wght ? `font-weight: ${wght.min} ${wght.max};` : ""
+    return `@font-face {\n  font-family: '${font.family}';\n  src: url('${url}') format('woff2');\n  ${range}\n  font-display: swap;\n}`
+  }
+  const chosen = weights?.length ? weights : font.weights.filter((w) => [400, 500, 700].includes(w))
+  const list = chosen.length ? chosen : [400]
+  return list
+    .map((w) => {
+      const url = staticFontUrl(font, w, "normal", font.defSubset ?? "latin")
+      return `@font-face {\n  font-family: '${font.family}';\n  src: url('${url}') format('woff2');\n  font-weight: ${w};\n  font-display: swap;\n}`
+    })
+    .join("\n")
+}
+
+export function preloadSnippet(font: FontMeta): string {
+  const url = font.variable
+    ? variableFontUrl(font, "normal", font.defSubset ?? "latin")
+    : staticFontUrl(font, font.weights.includes(400) ? 400 : font.weights[0] ?? 400, "normal", font.defSubset ?? "latin")
+  return `<link rel="preload" href="${url}" as="font" type="font/woff2" crossorigin />`
+}
+
+/** Files a user can download for one family from the Fontsource CDN. */
+export function downloadFiles(font: FontMeta, weights?: number[]): string[] {
+  if (font.variable) return [variableFontUrl(font, "normal", font.defSubset ?? "latin")]
+  const chosen = weights?.length ? weights : font.weights
+  return chosen.map((w) => staticFontUrl(font, w, "normal", font.defSubset ?? "latin"))
+}
+
+export type SortKey = "alpha" | "newest" | "styles" | "popular"
 
 export function sortFonts(list: FontMeta[], key: SortKey): FontMeta[] {
   const sorted = [...list]
@@ -227,6 +301,9 @@ export function sortFonts(list: FontMeta[], key: SortKey): FontMeta[] {
       break
     case "styles":
       sorted.sort((a, b) => b.weights.length * b.styles.length - a.weights.length * a.styles.length)
+      break
+    case "popular":
+      sorted.sort((a, b) => (a.popularity ?? 99999) - (b.popularity ?? 99999) || a.family.localeCompare(b.family))
       break
     case "alpha":
     default:
@@ -241,6 +318,26 @@ export interface FontFilter {
   subset?: string
   appearance?: AppearanceTag[]
   minStyles?: number
+  license?: string
+}
+
+function fuzzyIncludes(haystack: string, needle: string): boolean {
+  if (haystack.includes(needle)) return true
+  let i = 0
+  for (const ch of haystack) {
+    if (ch === needle[i]) i++
+    if (i === needle.length) return true
+  }
+  return false
+}
+
+export function matchesQuery(font: FontMeta, query: string): boolean {
+  const tokens = query.toLowerCase().split(/\s+/).filter(Boolean)
+  if (!tokens.length) return true
+  const haystack = [font.family, font.designer ?? "", font.category, ...(font.classifications ?? [])]
+    .join(" ")
+    .toLowerCase()
+  return tokens.every((token) => fuzzyIncludes(haystack, token))
 }
 
 export function filterFonts(list: FontMeta[], filter: FontFilter): FontMeta[] {
@@ -249,10 +346,51 @@ export function filterFonts(list: FontMeta[], filter: FontFilter): FontMeta[] {
     if (filter.categories?.length && !filter.categories.includes(f.category)) return false
     if (filter.subset && !f.subsets.includes(filter.subset)) return false
     if (filter.minStyles && styleCount(f) < filter.minStyles) return false
+    if (filter.license && filter.license !== "all" && f.license !== filter.license) return false
     if (filter.appearance?.some((tag) => !hasAppearance(f, tag))) return false
-    if (query && !f.family.toLowerCase().includes(query)) return false
+    if (query && !matchesQuery(f, query)) return false
     return true
   })
+}
+
+/** Same-category neighbours scored by shared subsets, stroke, and classifications. */
+export function similarFonts(font: FontMeta, limit = 8): FontMeta[] {
+  return fonts
+    .filter((f) => f.id !== font.id)
+    .map((f) => {
+      let score = 0
+      if (f.category === font.category) score += 40
+      score += f.subsets.filter((s) => font.subsets.includes(s)).length * 6
+      if (font.stroke && f.stroke === font.stroke) score += 10
+      score += (f.classifications ?? []).filter((c) => (font.classifications ?? []).includes(c)).length * 5
+      if (f.variable === font.variable) score += 4
+      score += Math.max(0, 10 - Math.abs(f.weights[f.weights.length - 1] - font.weights[font.weights.length - 1]) / 100)
+      return { f, score: score - (f.popularity ?? 9999) / 100000 }
+    })
+    .sort((a, b) => b.score - a.score || a.f.family.localeCompare(b.f.family))
+    .slice(0, limit)
+    .map((x) => x.f)
+}
+
+/** Complementary pair candidates: contrast category plus popularity, curated pairs win in the page. */
+export function pairCandidates(font: FontMeta, limit = 4): FontMeta[] {
+  const wanted: Record<string, string[]> = {
+    serif: ["sans-serif", "monospace"],
+    "sans-serif": ["serif", "monospace"],
+    monospace: ["sans-serif", "serif"],
+    display: ["sans-serif"],
+    handwriting: ["sans-serif", "serif"],
+    icons: ["sans-serif"],
+  }
+  const cats = wanted[font.category] ?? []
+  return fonts
+    .filter((f) => f.id !== font.id && cats.includes(f.category))
+    .sort((a, b) => (a.popularity ?? 99999) - (b.popularity ?? 99999))
+    .slice(0, limit)
+}
+
+export function trendingFonts(limit = 12): FontMeta[] {
+  return [...fonts].sort((a, b) => (a.popularity ?? 99999) - (b.popularity ?? 99999)).slice(0, limit)
 }
 
 export const SPECIMEN_DEFAULT = "The quick brown fox jumps over the lazy dog"

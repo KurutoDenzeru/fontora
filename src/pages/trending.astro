@@ -1,0 +1,35 @@
+---
+import Layout from "@/layouts/main.astro"
+import { SpecimenCard } from "@/components/catalog/specimen-card"
+import { fonts, SPECIMEN_DEFAULT, trendingFonts } from "@/lib/fonts"
+
+const trending = trendingFonts(24)
+const newest = [...fonts].sort((a, b) => b.lastModified.localeCompare(a.lastModified)).slice(0, 24)
+---
+
+<Layout title="Trending fonts · Fontora" description="Most popular open-source families plus the latest additions to the catalog.">
+  <div class="py-10 md:py-16">
+    <header class="mb-10 max-w-2xl">
+      <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">Trending</h1>
+      <p class="mt-4 text-lg text-muted-foreground">Popular families first, then the newest records in the catalog.</p>
+    </header>
+
+    <h2 class="mb-4 text-xl font-medium">Most popular</h2>
+    <div class="mb-14 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" role="list" aria-label="Most popular families">
+      {
+        trending.map((font) => (
+          <SpecimenCard font={font} previewText={SPECIMEN_DEFAULT} previewSize={40} client:visible />
+        ))
+      }
+    </div>
+
+    <h2 class="mb-4 text-xl font-medium">Recently added</h2>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" role="list" aria-label="Recently added families">
+      {
+        newest.map((font) => (
+          <SpecimenCard font={font} previewText={SPECIMEN_DEFAULT} previewSize={40} client:visible />
+        ))
+      }
+    </div>
+  </div>
+</Layout>

@@ -1,0 +1,30 @@
+---
+import Layout from "@/layouts/main.astro"
+import { categories, fonts } from "@/lib/fonts"
+
+const counts = categories.map((category) => ({
+  category,
+  count: fonts.filter((f) => f.category === category).length,
+}))
+---
+
+<Layout title="Categories · Fontora" description="Browse open-source families by serif, sans-serif, monospace, display, and handwriting classes.">
+  <div class="py-10 md:py-16">
+    <header class="mb-10 max-w-2xl">
+      <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">Categories</h1>
+      <p class="mt-4 text-lg text-muted-foreground">Every family sits in one primary class. Open a class to scan live specimens.</p>
+    </header>
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        counts.map(({ category, count }) => (
+          <li>
+            <a href={`/category/${category}/`} class="block rounded-lg border p-6 capitalize transition-colors hover:bg-accent/50">
+              <span class="text-lg font-medium">{category.replace("-", " ")}</span>
+              <span class="mt-1 block text-sm text-muted-foreground normal-case">{count.toLocaleString()} families</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Layout>

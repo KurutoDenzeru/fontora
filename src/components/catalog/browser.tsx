@@ -30,6 +30,7 @@ const SORT_LABELS: Record<SortKey, string> = {
   alpha: "A to Z",
   newest: "Recently added",
   styles: "Most styles",
+  popular: "Most popular",
 }
 
 interface CatalogState extends SidebarFilters {
@@ -59,6 +60,7 @@ function readUrlState(): CatalogState {
     // Legacy links used ?category=x&variable=true; honor them.
     categories: (params.get("cat") ?? params.get("category") ?? "").split(",").filter(Boolean),
     subset: params.get("subset") ?? "all",
+    license: params.get("license") ?? "all",
     appearance: (params.get("style")?.split(",").filter(Boolean) ?? []) as AppearanceTag[],
     minStyles: minStyles >= 1 ? minStyles : 1,
     sort: (params.get("sort") as SortKey) || "alpha",
@@ -98,6 +100,7 @@ export function CatalogBrowser() {
     if (state.q) params.set("q", state.q)
     if (state.categories.length) params.set("cat", state.categories.join(","))
     if (state.subset !== "all") params.set("subset", state.subset)
+    if (state.license !== "all") params.set("license", state.license)
     if (state.appearance.length) params.set("style", state.appearance.join(","))
     if (state.minStyles > 1) params.set("styles", String(state.minStyles))
     if (state.sort !== "alpha") params.set("sort", state.sort)
@@ -117,10 +120,11 @@ export function CatalogBrowser() {
           subset: state.subset === "all" ? undefined : state.subset,
           appearance: state.appearance,
           minStyles: state.minStyles,
+          license: state.license,
         }),
         state.sort,
       ),
-    [state.q, state.categories, state.subset, state.appearance, state.minStyles, state.sort],
+    [state.q, state.categories, state.subset, state.appearance, state.minStyles, state.license, state.sort],
   )
 
   const displayed = visible.slice(0, displayedCount)
@@ -129,7 +133,8 @@ export function CatalogBrowser() {
     state.categories.length > 0 ||
     state.subset !== "all" ||
     state.appearance.length > 0 ||
-    state.minStyles > 1
+    state.minStyles > 1 ||
+    state.license !== "all"
 
   const sidebar = (
     <FilterSidebar
@@ -138,6 +143,7 @@ export function CatalogBrowser() {
         subset: state.subset,
         appearance: state.appearance,
         minStyles: state.minStyles,
+        license: state.license,
       }}
       onChange={(filters) => update(filters)}
       preview={state.preview}
@@ -179,6 +185,7 @@ export function CatalogBrowser() {
               <SelectItem value="alpha">A to Z</SelectItem>
               <SelectItem value="newest">Recently added</SelectItem>
               <SelectItem value="styles">Most styles</SelectItem>
+              <SelectItem value="popular">Most popular</SelectItem>
             </SelectContent>
           </Select>
 

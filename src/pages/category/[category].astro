@@ -1,0 +1,34 @@
+---
+import Layout from "@/layouts/main.astro"
+import { SpecimenCard } from "@/components/catalog/specimen-card"
+import { categories, fonts, SPECIMEN_DEFAULT } from "@/lib/fonts"
+
+export function getStaticPaths() {
+  return categories.map((category) => ({
+    params: { category },
+    props: { category, members: fonts.filter((f) => f.category === category) },
+  }))
+}
+
+const { category, members } = Astro.props
+const label = category.replace("-", " ")
+---
+
+<Layout title={`${label} fonts · Fontora`} description={`Browse ${members.length} open-source ${label} families with live specimens.`}>
+  <div class="py-10 md:py-16">
+    <a href="/category/" class="mb-8 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+      <span aria-hidden="true">&larr;</span> All categories
+    </a>
+    <header class="mb-10 max-w-2xl">
+      <h1 class="text-4xl font-semibold tracking-tight capitalize sm:text-5xl">{label} fonts</h1>
+      <p class="mt-4 text-lg text-muted-foreground">{members.length.toLocaleString()} families. Open a card for specimens, glyphs, and embed code.</p>
+    </header>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" role="list" aria-label={`${label} families`}>
+      {
+        members.map((font) => (
+          <SpecimenCard font={font} previewText={SPECIMEN_DEFAULT} previewSize={40} client:visible />
+        ))
+      }
+    </div>
+  </div>
+</Layout>

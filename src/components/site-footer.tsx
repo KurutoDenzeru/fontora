@@ -14,15 +14,29 @@ const LINK_COLUMNS: Array<{ title: string; links: Array<{ label: string; href: s
     title: "Catalog",
     links: [
       { label: "All families", href: "/" },
-      { label: "Variable fonts", href: "/?style=variable" },
-      { label: "Recently added", href: "/?sort=newest" },
-      { label: "Collections", href: "/#collections" },
+      { label: "Collections", href: "/collections/" },
+      { label: "Categories", href: "/category/" },
+      { label: "Scripts & languages", href: "/script/" },
+      { label: "Variable fonts", href: "/variable/" },
+      { label: "Trending", href: "/trending/" },
+    ],
+  },
+  {
+    title: "Tools",
+    links: [
+      { label: "Compare fonts", href: "/compare/" },
+      { label: "Test a local font", href: "/test-local/" },
+      { label: "Fonts in use", href: "/in-use/" },
+      { label: "Guides", href: "/guides/" },
+      { label: "Catalog API", href: "/api/fonts.json?limit=5" },
+      { label: "RSS feed", href: "/feed.xml" },
     ],
   },
   {
     title: "Resources",
     links: [
       { label: "Fontsource CDN", href: "https://fontsource.org" },
+      { label: "Coollabs Fonts", href: "https://api.fonts.coollabs.io" },
       { label: "Google Fonts", href: "https://fonts.google.com" },
       { label: "Open Font License", href: "https://openfontlicense.org" },
     ],

@@ -31,6 +31,23 @@ interface VariableResponse {
   axes: Record<string, { default: string; min: string; max: string; step: string }>
 }
 
+interface FontDetail {
+  source?: string
+  version?: string
+}
+
+interface GoogleMetaItem {
+  family: string
+  designers?: string[]
+  popularity?: number
+  classifications?: string[]
+  stroke?: string
+}
+
+interface GoogleMetaResponse {
+  familyMetadataList: GoogleMetaItem[]
+}
+
 async function fetchJson<T>(url: string): Promise<T> {
   let lastError: unknown
   for (let attempt = 1; attempt <= RETRIES; attempt++) {
@@ -92,20 +109,55 @@ await mapPool(variableFonts, async (font) => {
   return null
 })
 
+// Designer, popularity, classification, and stroke data come from the Google
+// Fonts metadata feed (one request, keyed by family name).
+const metaByFamily = new Map<string, GoogleMetaItem>()
+try {
+  const meta = await fetchJson<GoogleMetaResponse>("https://fonts.google.com/metadata/fonts")
+  for (const item of meta.familyMetadataList ?? []) {
+    metaByFamily.set(item.family.toLowerCase(), item)
+  }
+  console.log(`google metadata: ${metaByFamily.size} families`)
+} catch {
+  console.warn("warning: google metadata fetch failed, designer data omitted")
+}
+
+// Source repo and version live on the Fontsource detail record per family.
+const detailById = new Map<string, FontDetail>()
+await mapPool(fonts, async (font) => {
+  try {
+    const detail = await fetchJson<FontDetail>(`${API}/fonts/${font.id}`)
+    detailById.set(font.id, detail)
+  } catch {
+    failures++
+  }
+  return null
+})
+
 const output = fonts
-  .map((f) => ({
-    id: f.id,
-    family: f.family,
-    category: f.category,
-    subsets: f.subsets,
-    defSubset: f.defSubset,
-    weights: f.weights,
-    styles: f.styles,
-    variable: f.variable,
-    ...(axesById.has(f.id) ? { axes: axesById.get(f.id) } : {}),
-    lastModified: f.lastModified,
-    license: f.license,
-  }))
+  .map((f) => {
+    const meta = metaByFamily.get(f.family.toLowerCase())
+    const detail = detailById.get(f.id)
+    return {
+      id: f.id,
+      family: f.family,
+      category: f.category,
+      subsets: f.subsets,
+      defSubset: f.defSubset,
+      weights: f.weights,
+      styles: f.styles,
+      variable: f.variable,
+      ...(axesById.has(f.id) ? { axes: axesById.get(f.id) } : {}),
+      lastModified: f.lastModified,
+      license: f.license,
+      ...(meta?.designers?.length ? { designer: meta.designers.join(", ") } : {}),
+      ...(meta?.popularity !== undefined ? { popularity: meta.popularity } : {}),
+      ...(meta?.classifications?.length ? { classifications: meta.classifications } : {}),
+      ...(meta?.stroke ? { stroke: meta.stroke } : {}),
+      ...(detail?.source ? { source: detail.source } : {}),
+      ...(detail?.version ? { version: detail.version } : {}),
+    }
+  })
   .sort((a, b) => a.family.localeCompare(b.family))
 
 await mkdir(OUT_DIR, { recursive: true })

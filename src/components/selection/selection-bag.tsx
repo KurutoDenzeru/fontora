@@ -1,5 +1,5 @@
 import { useState, useSyncExternalStore } from "react"
-import { AtSign, Braces, Check, Copy, Layers, Link2, X } from "lucide-react"
+import { AtSign, Braces, Check, Copy, Download, Layers, Link2, Share2, X } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -14,6 +14,7 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { fallbackStack, fontsById, embedCssUrl, EMBED_API_HOST, EMBED_CDN_HOST, type FontMeta } from "@/lib/fonts"
+import { downloadSelectionZip } from "@/lib/download"
 
 const STORAGE_KEY = "fontora:selection"
 
@@ -61,6 +62,16 @@ if (typeof window !== "undefined") {
   } catch {
     // corrupted storage; start empty
   }
+  try {
+    const shared = new URLSearchParams(window.location.search).get("fonts") ?? ""
+    shared
+      .split(",")
+      .map((id) => id.trim())
+      .filter((id) => fontsById.has(id))
+      .forEach((id) => selected.add(id))
+  } catch {
+    // malformed share param; local selection stands
+  }
   snapshot = [...selected]
   window.addEventListener("fontora:toggle-select", (event) => {
     const fontId = (event as CustomEvent<string>).detail
@@ -79,10 +90,11 @@ function EmbedTabs({ selectedFonts }: { selectedFonts: FontMeta[] }) {
   const [copied, setCopied] = useState<string | null>(null)
 
   const cssUrl = embedCssUrl(
-    selectedFonts.map((f) => ({
-      family: f.family,
-      weights: [400, 700].filter((w) => f.weights.includes(w)),
-    })),
+    selectedFonts.map((f) =>
+      f.variable && f.axes?.wght
+        ? { family: f.family, range: [f.axes.wght.min, f.axes.wght.max] as [number, number] }
+        : { family: f.family, weights: [400, 500, 700].filter((w) => f.weights.includes(w)) },
+    ),
   )
 
   const snippets: Record<string, string> = {
@@ -149,6 +161,7 @@ function EmbedTabs({ selectedFonts }: { selectedFonts: FontMeta[] }) {
 export function SelectionBag() {
   const ids = useSelectionIds()
   const [open, setOpen] = useState(false)
+  const [busy, setBusy] = useState(false)
 
   const selectedFonts = ids
     .map((id) => fontsById.get(id))
@@ -220,18 +233,52 @@ export function SelectionBag() {
           </div>
         </div>
 
-        <div className="flex shrink-0 flex-col-reverse gap-2 border-t bg-muted/20 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={clearAll}
-            className="w-full sm:w-auto"
-          >
+        <div className="flex shrink-0 flex-col-reverse gap-3 border-t bg-muted/20 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <Button variant="ghost" size="sm" onClick={clearAll} className="w-full sm:w-auto">
             Clear all
           </Button>
-          <Button onClick={() => setOpen(false)} className="w-full sm:w-auto">
-            Done
-          </Button>
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full sm:w-auto"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true)
+                try {
+                  await downloadSelectionZip(selectedFonts)
+                  toast.success("Selection ZIP downloaded")
+                } catch {
+                  toast.error("Download failed")
+                } finally {
+                  setBusy(false)
+                }
+              }}
+            >
+              <Download data-icon="inline-start" />
+              {busy ? "Preparing ZIP…" : "Download ZIP"}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full sm:w-auto"
+              onClick={async () => {
+                const url = `${window.location.origin}/compare?fonts=${selectedFonts.map((f) => f.id).join(",")}`
+                try {
+                  await navigator.clipboard.writeText(url)
+                  toast.success("Selection link copied")
+                } catch {
+                  toast.error("Copy failed")
+                }
+              }}
+            >
+              <Share2 data-icon="inline-start" />
+              Share selection
+            </Button>
+            <Button onClick={() => setOpen(false)} size="sm" className="w-full sm:w-auto">
+              Done
+            </Button>
+          </div>
         </div>
       </DialogContent>
     </Dialog>
