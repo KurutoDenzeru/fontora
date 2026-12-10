@@ -19,7 +19,9 @@ function crc32(data: Uint8Array): number {
 }
 
 /** Minimal ZIP writer (STORE method, no compression) for font file bundles. */
-export function zipStore(files: Array<{ name: string; data: Uint8Array<ArrayBuffer> }>): Blob {
+export function zipStore(
+  files: Array<{ name: string; data: Uint8Array<ArrayBuffer> }>
+): Blob {
   const encoder = new TextEncoder()
   const chunks: Uint8Array<ArrayBuffer>[] = []
   const central: Uint8Array<ArrayBuffer>[] = []
@@ -63,7 +65,9 @@ export function zipStore(files: Array<{ name: string; data: Uint8Array<ArrayBuff
   end.setUint32(12, centralSize, true)
   end.setUint32(16, offset, true)
 
-  return new Blob([...chunks, ...central, new Uint8Array(end.buffer)], { type: "application/zip" })
+  return new Blob([...chunks, ...central, new Uint8Array(end.buffer)], {
+    type: "application/zip",
+  })
 }
 
 function saveBlob(blob: Blob, filename: string): void {
@@ -88,20 +92,31 @@ function fileNameFor(url: string, fontId: string): string {
   return base.endsWith(".woff2") ? base : `${fontId}.woff2`
 }
 
-export async function downloadFontZip(font: FontMeta, weights?: number[]): Promise<void> {
+export async function downloadFontZip(
+  font: FontMeta,
+  weights?: number[]
+): Promise<void> {
   const urls = downloadFiles(font, weights)
   const files = await Promise.all(
-    urls.map(async (url) => ({ name: fileNameFor(url, font.id), data: await fetchFile(url) })),
+    urls.map(async (url) => ({
+      name: fileNameFor(url, font.id),
+      data: await fetchFile(url),
+    }))
   )
   saveBlob(zipStore(files), `${font.id}.zip`)
 }
 
-export async function downloadSelectionZip(selected: FontMeta[]): Promise<void> {
+export async function downloadSelectionZip(
+  selected: FontMeta[]
+): Promise<void> {
   const entries: Array<{ name: string; data: Uint8Array<ArrayBuffer> }> = []
   for (const font of selected) {
     const urls = downloadFiles(font)
     for (const url of urls) {
-      entries.push({ name: `${font.id}/${fileNameFor(url, font.id)}`, data: await fetchFile(url) })
+      entries.push({
+        name: `${font.id}/${fileNameFor(url, font.id)}`,
+        data: await fetchFile(url),
+      })
     }
   }
   saveBlob(zipStore(entries), "fontora-selection.zip")

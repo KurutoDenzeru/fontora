@@ -24,7 +24,9 @@ const {
 const siteName = "Fontora"
 const author = "Kurt Calacday"
 const canonicalURL = new URL(Astro.url.pathname, Astro.site)
-const ogImage = ogImageProp ? new URL(ogImageProp, Astro.site) : new URL("/OpenGraph.webp", Astro.site)
+const ogImage = ogImageProp
+  ? new URL(ogImageProp, Astro.site)
+  : new URL("/OpenGraph.webp", Astro.site)
 const ogImageAlt = "Fontora — a curated catalog of 1,900+ open-source fonts"
 
 const websiteSchema = {
@@ -33,7 +35,11 @@ const websiteSchema = {
   name: siteName,
   url: Astro.site?.href,
   inLanguage: "en",
-  author: { "@type": "Person", name: author, url: "https://github.com/KurutoDenzeru" },
+  author: {
+    "@type": "Person",
+    name: author,
+    url: "https://github.com/KurutoDenzeru",
+  },
   publisher: { "@type": "Person", name: author },
 }
 ---
@@ -78,13 +84,25 @@ const websiteSchema = {
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="preload" href="/brand-128.png" as="image" type="image/png" />
 
-    <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} is:inline />
-    {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} is:inline />}
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify(websiteSchema)}
+      is:inline
+    />
+    {schema && (
+      <script
+        type="application/ld+json"
+        set:html={JSON.stringify(schema)}
+        is:inline
+      />
+    )}
     <script is:inline>
       {
         const stored = localStorage.getItem("fontora:theme")
         const isDark =
-          stored === "dark" || ((stored === "system" || !stored) && matchMedia("(prefers-color-scheme: dark)").matches)
+          stored === "dark" ||
+          ((stored === "system" || !stored) &&
+            matchMedia("(prefers-color-scheme: dark)").matches)
         document.documentElement.classList.toggle("dark", isDark)
       }
     </script>

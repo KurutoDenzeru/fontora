@@ -8,12 +8,21 @@ interface SelectButtonProps {
   className?: string
 }
 
-export function SelectButton({ fontId, family, variant = "outline", className }: SelectButtonProps) {
+export function SelectButton({
+  fontId,
+  family,
+  variant = "outline",
+  className,
+}: SelectButtonProps) {
   return (
     <Button
       variant={variant}
       className={className}
-      onClick={() => window.dispatchEvent(new CustomEvent("fontora:toggle-select", { detail: fontId }))}
+      onClick={() =>
+        window.dispatchEvent(
+          new CustomEvent("fontora:toggle-select", { detail: fontId })
+        )
+      }
       aria-label={`Add ${family} to selection`}
     >
       <Plus data-icon="inline-start" />

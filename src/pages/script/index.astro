@@ -3,23 +3,36 @@ import Layout from "@/layouts/main.astro"
 import { subsets } from "@/lib/fonts"
 ---
 
-<Layout title="Scripts and languages · Fontora" description="Browse open-source families by writing system and language coverage.">
+<Layout
+  title="Scripts and languages · Fontora"
+  description="Browse open-source families by writing system and language coverage."
+>
   <div class="py-10 md:py-16">
     <header class="mb-10 max-w-2xl">
-      <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">Scripts &amp; languages</h1>
-      <p class="mt-4 text-lg text-muted-foreground">Subset coverage per family, from Latin and Cyrillic to Korean and Arabic.</p>
+      <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">
+        Scripts &amp; languages
+      </h1>
+      <p class="mt-4 text-lg text-muted-foreground">
+        Subset coverage per family, from Latin and Cyrillic to Korean and
+        Arabic.
+      </p>
     </header>
     <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {
-        subsets.map((s) => (
-          <li>
-            <a href={`/script/${s.id}/`} class="block rounded-lg border p-6 transition-colors hover:bg-accent/50">
-              <span class="text-lg font-medium capitalize">{s.id.replaceAll("-", " ")}</span>
-              <span class="mt-1 block text-sm text-muted-foreground">{s.count.toLocaleString()} families</span>
-            </a>
-          </li>
-        ))
-      }
+      {subsets.map((s) => (
+        <li>
+          <a
+            href={`/script/${s.id}/`}
+            class="block rounded-lg border p-6 transition-colors hover:bg-accent/50"
+          >
+            <span class="text-lg font-medium capitalize">
+              {s.id.replaceAll("-", " ")}
+            </span>
+            <span class="mt-1 block text-sm text-muted-foreground">
+              {s.count.toLocaleString()} families
+            </span>
+          </a>
+        </li>
+      ))}
     </ul>
   </div>
 </Layout>

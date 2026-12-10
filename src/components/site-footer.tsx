@@ -4,12 +4,27 @@ import { FaGithub, FaInstagram, FaLinkedin } from "react-icons/fa6"
  * Site footer. Socials: swap the hrefs here once the real handles exist.
  */
 const SOCIALS = [
-  { label: "GitHub", href: "https://github.com/KurutoDenzeru/fontora", Icon: FaGithub },
-  { label: "Instagram", href: "https://www.instagram.com/krtclcdy/", Icon: FaInstagram },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/kurtcalacday/", Icon: FaLinkedin },
+  {
+    label: "GitHub",
+    href: "https://github.com/KurutoDenzeru/fontora",
+    Icon: FaGithub,
+  },
+  {
+    label: "Instagram",
+    href: "https://www.instagram.com/krtclcdy/",
+    Icon: FaInstagram,
+  },
+  {
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/in/kurtcalacday/",
+    Icon: FaLinkedin,
+  },
 ]
 
-const LINK_COLUMNS: Array<{ title: string; links: Array<{ label: string; href: string }> }> = [
+const LINK_COLUMNS: Array<{
+  title: string
+  links: Array<{ label: string; href: string }>
+}> = [
   {
     title: "Catalog",
     links: [
@@ -49,13 +64,24 @@ export function SiteFooter() {
       <div className="mx-auto w-full max-w-[1400px] px-4 md:px-6">
         <div className="grid gap-10 py-12 md:grid-cols-[1fr_auto_auto] md:gap-16">
           <div className="flex max-w-sm flex-col gap-4">
-            <a href="/" className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
-              <img src="/brand-128.png" alt="Fontora" width={28} height={28} className="size-7 rounded-md object-contain" loading="lazy" decoding="async" />
+            <a
+              href="/"
+              className="flex items-center gap-2.5 text-lg font-semibold tracking-tight"
+            >
+              <img
+                src="/brand-128.png"
+                alt="Fontora"
+                width={28}
+                height={28}
+                className="size-7 rounded-md object-contain"
+                loading="lazy"
+                decoding="async"
+              />
               Fontora
             </a>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              A curated catalog of open-source type. Live specimens, variable playgrounds, and embed
-              snippets for every family.
+              A curated catalog of open-source type. Live specimens, variable
+              playgrounds, and embed snippets for every family.
             </p>
             <div className="flex items-center gap-1">
               {SOCIALS.map(({ label, href, Icon }) => (
@@ -74,7 +100,11 @@ export function SiteFooter() {
           </div>
 
           {LINK_COLUMNS.map((column) => (
-            <nav key={column.title} aria-label={column.title} className="flex flex-col gap-3">
+            <nav
+              key={column.title}
+              aria-label={column.title}
+              className="flex flex-col gap-3"
+            >
               <h3 className="text-sm font-medium">{column.title}</h3>
               {column.links.map((link) => (
                 <a
@@ -91,11 +121,12 @@ export function SiteFooter() {
         <div className="flex flex-col gap-2 border-t py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <span>© 2026 Fontora. KurutoDenzeru. All rights reserved.</span>
           <span className="max-w-[36ch] sm:max-w-none sm:text-right">
-            Fonts served by the Fontsource CDN. Every family ships with its license.
+            Fonts served by the Fontsource CDN. Every family ships with its
+            license.
           </span>
         </div>
 
-        <div aria-hidden="true" className="select-none overflow-hidden pb-2">
+        <div aria-hidden="true" className="overflow-hidden pb-2 select-none">
           <p className="text-center text-[16vw] leading-[0.85] font-semibold tracking-tighter text-foreground/5">
             Fontora
           </p>

@@ -15,8 +15,11 @@ const INTERVAL_MS = 2800
 export function KineticHero() {
   const reduce = useReducedMotion()
   const showcase = useMemo(
-    () => SHOWCASE_IDS.map((id) => fontsById.get(id)).filter((f): f is FontMeta => f !== undefined),
-    [],
+    () =>
+      SHOWCASE_IDS.map((id) => fontsById.get(id)).filter(
+        (f): f is FontMeta => f !== undefined
+      ),
+    []
   )
   const [index, setIndex] = useState(0)
   const [ready, setReady] = useState<ReadonlySet<string>>(new Set())
@@ -31,18 +34,21 @@ export function KineticHero() {
   // competes with LCP bandwidth. The next face warms ahead of each transition.
   useEffect(() => {
     if (showcase[0]) warm(showcase[0])
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [])
 
   useEffect(() => {
     const next = showcase[(index + 1) % showcase.length]
     if (next && !ready.has(next.id)) warm(next)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [index])
 
   useEffect(() => {
     if (reduce) return
-    const timer = setInterval(() => setIndex((i) => (i + 1) % showcase.length), INTERVAL_MS)
+    const timer = setInterval(
+      () => setIndex((i) => (i + 1) % showcase.length),
+      INTERVAL_MS
+    )
     return () => clearInterval(timer)
   }, [reduce, showcase.length])
 
@@ -64,7 +70,11 @@ export function KineticHero() {
               exit={reduce ? undefined : exit}
               transition={transition}
               className="pb-1 leading-[1.05] font-semibold tracking-tight"
-              style={ready.has(current.id) ? { fontFamily: familyCss(current) } : undefined}
+              style={
+                ready.has(current.id)
+                  ? { fontFamily: familyCss(current) }
+                  : undefined
+              }
             >
               Every font, worth trying.
             </motion.h1>
@@ -76,13 +86,17 @@ export function KineticHero() {
           className="group inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           <span>
-            Set in <span className="font-medium text-foreground">{current.family}</span>
+            Set in{" "}
+            <span className="font-medium text-foreground">
+              {current.family}
+            </span>
           </span>
           <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
         </a>
 
         <p className="max-w-xl text-lg text-muted-foreground">
-          1,976 open-source families, 565 variable. Live specimens, shareable filters, embed snippets.
+          1,976 open-source families, 565 variable. Live specimens, shareable
+          filters, embed snippets.
         </p>
       </div>
 
@@ -96,7 +110,11 @@ export function KineticHero() {
             exit={reduce ? undefined : exit}
             transition={transition}
             className="block pb-1 text-[10rem] leading-none tracking-tight whitespace-nowrap"
-            style={ready.has(current.id) ? { fontFamily: familyCss(current) } : undefined}
+            style={
+              ready.has(current.id)
+                ? { fontFamily: familyCss(current) }
+                : undefined
+            }
           >
             Aa
           </motion.span>

@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { X } from "lucide-react"
 import { ensureFont, familyCss } from "@/lib/font-loader"
-import { fonts, fontsById, matchesQuery, SPECIMEN_DEFAULT, type FontMeta } from "@/lib/fonts"
+import {
+  fonts,
+  fontsById,
+  matchesQuery,
+  SPECIMEN_DEFAULT,
+  type FontMeta,
+} from "@/lib/fonts"
 import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
 import { Textarea } from "@/components/ui/textarea"
@@ -19,7 +25,15 @@ function idsFromUrl(): string[] {
     .slice(0, MAX)
 }
 
-function CompareColumn({ font, text, size }: { font: FontMeta; text: string; size: number }) {
+function CompareColumn({
+  font,
+  text,
+  size,
+}: {
+  font: FontMeta
+  text: string
+  size: number
+}) {
   const [loaded, setLoaded] = useState(false)
   useEffect(() => {
     let active = true
@@ -33,11 +47,15 @@ function CompareColumn({ font, text, size }: { font: FontMeta; text: string; siz
 
   return (
     <div className="min-w-0 rounded-md border p-4">
-      <a href={`/fonts/${font.id}`} className="text-sm font-medium underline-offset-4 hover:underline">
+      <a
+        href={`/fonts/${font.id}`}
+        className="text-sm font-medium underline-offset-4 hover:underline"
+      >
         {font.family}
       </a>
       <p className="mb-3 text-xs text-muted-foreground">
-        {font.category} · {font.weights.length} weights · {font.variable ? "variable" : "static"}
+        {font.category} · {font.weights.length} weights ·{" "}
+        {font.variable ? "variable" : "static"}
       </p>
       <p
         className="break-words whitespace-pre-wrap"
@@ -62,22 +80,25 @@ export function CompareBoard() {
   useEffect(() => {
     // Hydrate from URL after mount (server render has no location).
     const fromUrl = idsFromUrl()
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // oxlint-disable-next-line react/set-state-in-effect
     if (fromUrl.length) setIds(fromUrl)
   }, [])
 
-  const syncUrl = useCallback(
-    (next: string[]) => {
-      const params = new URLSearchParams(window.location.search)
-      params.set("fonts", next.join(","))
-      window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`)
-    },
-    [],
-  )
+  const syncUrl = useCallback((next: string[]) => {
+    const params = new URLSearchParams(window.location.search)
+    params.set("fonts", next.join(","))
+    window.history.replaceState(
+      null,
+      "",
+      `${window.location.pathname}?${params.toString()}`
+    )
+  }, [])
 
   const suggestions = useMemo(() => {
     if (!query.trim()) return []
-    return fonts.filter((f) => matchesQuery(f, query) && !ids.includes(f.id)).slice(0, 8)
+    return fonts
+      .filter((f) => matchesQuery(f, query) && !ids.includes(f.id))
+      .slice(0, 8)
   }, [query, ids])
 
   const add = (id: string) => {
@@ -117,7 +138,13 @@ export function CompareBoard() {
           {suggestions.length > 0 && (
             <span className="flex flex-wrap gap-1.5">
               {suggestions.map((f) => (
-                <Button key={f.id} type="button" size="sm" variant="outline" onClick={() => add(f.id)}>
+                <Button
+                  key={f.id}
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => add(f.id)}
+                >
                   {f.family}
                 </Button>
               ))}
@@ -125,10 +152,23 @@ export function CompareBoard() {
           )}
         </label>
         <label className="flex flex-col gap-2 text-sm font-medium">
-          Size <span className="tabular-nums text-muted-foreground">{size}px</span>
-          <Slider min={16} max={96} step={1} value={[size]} onValueChange={(v) => setSize(Array.isArray(v) ? v[0] : v)} aria-label="Compare preview size" />
+          Size{" "}
+          <span className="text-muted-foreground tabular-nums">{size}px</span>
+          <Slider
+            min={16}
+            max={96}
+            step={1}
+            value={[size]}
+            onValueChange={(v) => setSize(Array.isArray(v) ? v[0] : v)}
+            aria-label="Compare preview size"
+          />
         </label>
-        <Button type="button" variant="outline" onClick={copyLink} className="self-end">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={copyLink}
+          className="self-end"
+        >
           Copy compare link
         </Button>
       </div>

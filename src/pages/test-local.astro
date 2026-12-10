@@ -3,11 +3,19 @@ import Layout from "@/layouts/main.astro"
 import { LocalTester } from "@/components/test-local/local-tester"
 ---
 
-<Layout title="Test a local font · Fontora" description="Load a WOFF2, WOFF, TTF, or OTF file from disk and preview it in your browser. The file never leaves this device.">
+<Layout
+  title="Test a local font · Fontora"
+  description="Load a WOFF2, WOFF, TTF, or OTF file from disk and preview it in your browser. The file never leaves this device."
+>
   <div class="py-10 md:py-16">
     <header class="mx-auto mb-10 max-w-2xl text-center">
-      <h1 class="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">Test a local font</h1>
-      <p class="mt-4 text-lg text-muted-foreground">Drop a font file to preview live specimens and a glyph sample. Fontora reads the file in this tab only.</p>
+      <h1 class="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+        Test a local font
+      </h1>
+      <p class="mt-4 text-lg text-muted-foreground">
+        Drop a font file to preview live specimens and a glyph sample. Fontora
+        reads the file in this tab only.
+      </p>
     </header>
     <LocalTester client:load />
   </div>

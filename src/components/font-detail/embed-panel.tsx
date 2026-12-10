@@ -1,5 +1,17 @@
 import { useEffect, useMemo, useState } from "react"
-import { AtSign, Braces, Check, CodeXml, Copy, Download, FileCode2, Link2, Package, Plug, Variable } from "lucide-react"
+import {
+  AtSign,
+  Braces,
+  Check,
+  CodeXml,
+  Copy,
+  Download,
+  FileCode2,
+  Link2,
+  Package,
+  Plug,
+  Variable,
+} from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import {
@@ -32,7 +44,7 @@ export default function EmbedPanel({ font }: Props) {
   const [chosen, setChosen] = useState<number[]>(() =>
     [400, 500, 700].filter((w) => font.weights.includes(w)).length
       ? [400, 500, 700].filter((w) => font.weights.includes(w))
-      : font.weights.slice(0, 1),
+      : font.weights.slice(0, 1)
   )
 
   const wghtAxis = font.variable ? font.axes?.wght : undefined
@@ -41,7 +53,7 @@ export default function EmbedPanel({ font }: Props) {
   useEffect(() => {
     if (!firstUrl) return
     let alive = true
-    fetchFileSizeKb(firstUrl).then((kb) => {
+    void fetchFileSizeKb(firstUrl).then((kb) => {
       if (alive) setSizeKb(kb)
     })
     return () => {
@@ -53,10 +65,18 @@ export default function EmbedPanel({ font }: Props) {
     () =>
       embedCssUrl([
         wghtAxis
-          ? { family: font.family, range: [wghtAxis.min, wghtAxis.max], text: subsetText }
-          : { family: font.family, weights: chosen.length ? chosen : undefined, text: subsetText },
+          ? {
+              family: font.family,
+              range: [wghtAxis.min, wghtAxis.max],
+              text: subsetText,
+            }
+          : {
+              family: font.family,
+              weights: chosen.length ? chosen : undefined,
+              text: subsetText,
+            },
       ]),
-    [font, wghtAxis, chosen, subsetText],
+    [font, wghtAxis, chosen, subsetText]
   )
 
   const sections = [
@@ -115,7 +135,7 @@ export default function EmbedPanel({ font }: Props) {
           if (entry.isIntersecting) setActive(entry.target.id)
         }
       },
-      { rootMargin: "-25% 0px -65% 0px" },
+      { rootMargin: "-25% 0px -65% 0px" }
     )
     for (const section of sections) {
       const el = document.getElementById(section.id)
@@ -123,7 +143,7 @@ export default function EmbedPanel({ font }: Props) {
     }
     return () => observer.disconnect()
     // Sections are stable per font page.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [font.id])
 
   const copy = async (section: (typeof sections)[number]) => {
@@ -151,11 +171,17 @@ export default function EmbedPanel({ font }: Props) {
 
   const scrollTo = (id: string) => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    document.getElementById(id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" })
+    document
+      .getElementById(id)
+      ?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" })
   }
 
   const toggleWeight = (w: number) =>
-    setChosen((prev) => (prev.includes(w) ? prev.filter((x) => x !== w) : [...prev, w].sort((a, b) => a - b)))
+    setChosen((prev) =>
+      prev.includes(w)
+        ? prev.filter((x) => x !== w)
+        : [...prev, w].sort((a, b) => a - b)
+    )
 
   return (
     <div className="flex flex-col gap-6">
@@ -202,7 +228,7 @@ export default function EmbedPanel({ font }: Props) {
 
       <div className="grid gap-6 md:grid-cols-[12rem_1fr] md:gap-10">
         <aside
-          className="flex gap-1 self-start overflow-x-auto md:sticky md:top-28 md:flex-col md:gap-1 md:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex [scrollbar-width:none] gap-1 self-start overflow-x-auto md:sticky md:top-28 md:flex-col md:gap-1 md:overflow-visible [&::-webkit-scrollbar]:hidden"
           aria-label="Embed sections"
         >
           {sections.map((section) => (
@@ -214,7 +240,7 @@ export default function EmbedPanel({ font }: Props) {
                 "flex shrink-0 items-center gap-2 border-b-2 border-transparent py-1.5 pr-3 pl-3 text-left text-sm whitespace-nowrap transition-colors md:border-b-0 md:border-l-2 md:pr-2 md:pl-3",
                 active === section.id
                   ? "border-primary font-medium text-foreground"
-                  : "text-muted-foreground hover:text-foreground",
+                  : "text-muted-foreground hover:text-foreground"
               )}
             >
               <section.icon className="size-3.5" />

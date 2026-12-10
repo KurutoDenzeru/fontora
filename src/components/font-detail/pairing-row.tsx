@@ -21,30 +21,40 @@ export default function PairingRow({ font, pairedFont }: Props) {
       ([entry]) => {
         if (!entry.isIntersecting) return
         observer.disconnect()
-        Promise.all([
+        void Promise.all([
           ensureFont(font, { weight: 600 }).catch(() => {}),
           ensureFont(pairedFont).catch(() => {}),
         ]).then(() => setLoaded(true))
       },
-      { rootMargin: "200px" },
+      { rootMargin: "200px" }
     )
     if (containerRef.current) observer.observe(containerRef.current)
     return () => observer.disconnect()
   }, [font, pairedFont])
 
   return (
-    <div ref={containerRef} className="flex flex-col gap-4 rounded-lg border p-6">
+    <div
+      ref={containerRef}
+      className="flex flex-col gap-4 rounded-lg border p-6"
+    >
       <div className="flex items-center justify-between gap-4">
         <p className="text-sm text-muted-foreground">
           {font.family} with{" "}
-          <a href={`/fonts/${pairedFont.id}`} className="text-foreground underline-offset-4 hover:underline">
+          <a
+            href={`/fonts/${pairedFont.id}`}
+            className="text-foreground underline-offset-4 hover:underline"
+          >
             {pairedFont.family}
           </a>
         </p>
         <button
           className="shrink-0 text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
           onClick={() =>
-            window.dispatchEvent(new CustomEvent("fontora:toggle-select", { detail: pairedFont.id }))
+            window.dispatchEvent(
+              new CustomEvent("fontora:toggle-select", {
+                detail: pairedFont.id,
+              })
+            )
           }
         >
           Add to selection
@@ -59,7 +69,10 @@ export default function PairingRow({ font, pairedFont }: Props) {
           >
             {HEADING_TEXT}
           </span>
-          <span className="mt-2 block max-w-[65ch] leading-relaxed" style={{ fontFamily: familyCss(pairedFont) }}>
+          <span
+            className="mt-2 block max-w-[65ch] leading-relaxed"
+            style={{ fontFamily: familyCss(pairedFont) }}
+          >
             {BODY_TEXT}
           </span>
         </p>

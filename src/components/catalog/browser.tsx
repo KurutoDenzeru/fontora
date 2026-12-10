@@ -13,7 +13,13 @@ import { SpecimenRow } from "./specimen-row"
 import { SpecimenCard } from "./specimen-card"
 import { FilterSidebar } from "./filter-sidebar"
 import { Button } from "@/components/ui/button"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   Sheet,
@@ -58,10 +64,13 @@ function readUrlState(): CatalogState {
   return {
     q: params.get("q") ?? "",
     // Legacy links used ?category=x&variable=true; honor them.
-    categories: (params.get("cat") ?? params.get("category") ?? "").split(",").filter(Boolean),
+    categories: (params.get("cat") ?? params.get("category") ?? "")
+      .split(",")
+      .filter(Boolean),
     subset: params.get("subset") ?? "all",
     license: params.get("license") ?? "all",
-    appearance: (params.get("style")?.split(",").filter(Boolean) ?? []) as AppearanceTag[],
+    appearance: (params.get("style")?.split(",").filter(Boolean) ??
+      []) as AppearanceTag[],
     minStyles: minStyles >= 1 ? minStyles : 1,
     sort: (params.get("sort") as SortKey) || "alpha",
     preview: params.get("preview") ?? "",
@@ -77,7 +86,7 @@ export function CatalogBrowser() {
   // Hydrate from URL after mount (server render has no location) and subscribe
   // to the hero search field. setState here is post-mount hydration sync.
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // oxlint-disable-next-line react/set-state-in-effect
     setState(readUrlState())
 
     const onSearch = (event: Event) => {
@@ -108,7 +117,11 @@ export function CatalogBrowser() {
     if (state.size !== 40) params.set("size", String(state.size))
     if (state.view !== "grid") params.set("view", state.view)
     const qs = params.toString()
-    window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`)
+    window.history.replaceState(
+      null,
+      "",
+      `${window.location.pathname}${qs ? `?${qs}` : ""}`
+    )
   }, [state])
 
   const visible = useMemo(
@@ -122,9 +135,17 @@ export function CatalogBrowser() {
           minStyles: state.minStyles,
           license: state.license,
         }),
-        state.sort,
+        state.sort
       ),
-    [state.q, state.categories, state.subset, state.appearance, state.minStyles, state.license, state.sort],
+    [
+      state.q,
+      state.categories,
+      state.subset,
+      state.appearance,
+      state.minStyles,
+      state.license,
+      state.sort,
+    ]
   )
 
   const displayed = visible.slice(0, displayedCount)
@@ -157,8 +178,10 @@ export function CatalogBrowser() {
       {/* Results bar */}
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
-          <span className="font-medium text-foreground">{visible.length.toLocaleString()}</span> of{" "}
-          {fonts.length.toLocaleString()} families
+          <span className="font-medium text-foreground">
+            {visible.length.toLocaleString()}
+          </span>{" "}
+          of {fonts.length.toLocaleString()} families
         </p>
         <div className="flex items-center gap-2">
           <Sheet>
@@ -172,12 +195,19 @@ export function CatalogBrowser() {
             />
             <SheetContent side="left" className="w-80 overflow-y-auto">
               <SheetTitle>Filters</SheetTitle>
-              <SheetDescription className="sr-only">Filter the font catalog</SheetDescription>
+              <SheetDescription className="sr-only">
+                Filter the font catalog
+              </SheetDescription>
               <div className="px-4 pb-6">{sidebar}</div>
             </SheetContent>
           </Sheet>
 
-          <Select value={state.sort} onValueChange={(sort) => update({ sort: (sort as SortKey) ?? "alpha" })}>
+          <Select
+            value={state.sort}
+            onValueChange={(sort) =>
+              update({ sort: (sort as SortKey) ?? "alpha" })
+            }
+          >
             <SelectTrigger className="w-40" aria-label="Sort order">
               <SelectValue>{SORT_LABELS[state.sort]}</SelectValue>
             </SelectTrigger>
@@ -189,7 +219,10 @@ export function CatalogBrowser() {
             </SelectContent>
           </Select>
 
-          <Tabs value={state.view} onValueChange={(v) => update({ view: v as "grid" | "row" })}>
+          <Tabs
+            value={state.view}
+            onValueChange={(v) => update({ view: v as "grid" | "row" })}
+          >
             <TabsList className="h-8">
               <TabsTrigger value="grid" aria-label="Grid view" className="px-2">
                 <LayoutGrid className="size-4" />
@@ -203,20 +236,26 @@ export function CatalogBrowser() {
       </div>
 
       <div className="flex items-start gap-10">
-        <aside className="sticky top-24 hidden w-56 shrink-0 self-start lg:block">{sidebar}</aside>
+        <aside className="sticky top-24 hidden w-56 shrink-0 self-start lg:block">
+          {sidebar}
+        </aside>
 
         <div className="min-w-0 flex-1" role="list" aria-label="Font specimens">
           {displayed.length === 0 ? (
             <div className="flex flex-col items-center gap-2 py-24 text-center">
               <p className="text-lg font-medium">No fonts match your filters</p>
-              <p className="text-sm text-muted-foreground">Try a different search or fewer filters.</p>
+              <p className="text-sm text-muted-foreground">
+                Try a different search or fewer filters.
+              </p>
               {hasFilters && (
                 <Button
                   variant="outline"
                   className="mt-2"
                   onClick={() => {
                     update({ q: "", ...EMPTY_FILTERS })
-                    window.dispatchEvent(new CustomEvent("fontora:search", { detail: "" }))
+                    window.dispatchEvent(
+                      new CustomEvent("fontora:search", { detail: "" })
+                    )
                   }}
                 >
                   Reset filters
@@ -226,7 +265,12 @@ export function CatalogBrowser() {
           ) : state.view === "grid" ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {displayed.map((font) => (
-                <SpecimenCard key={font.id} font={font} previewText={state.preview} previewSize={state.size} />
+                <SpecimenCard
+                  key={font.id}
+                  font={font}
+                  previewText={state.preview}
+                  previewSize={state.size}
+                />
               ))}
             </div>
           ) : (
@@ -234,7 +278,11 @@ export function CatalogBrowser() {
               {displayed.map((font, i) => (
                 <div key={font.id}>
                   {i > 0 && <Separator />}
-                  <SpecimenRow font={font} previewText={state.preview} previewSize={state.size} />
+                  <SpecimenRow
+                    font={font}
+                    previewText={state.preview}
+                    previewSize={state.size}
+                  />
                 </div>
               ))}
             </div>
@@ -243,12 +291,17 @@ export function CatalogBrowser() {
           {displayed.length > 0 && (
             <div className="flex flex-col items-center gap-3 py-8">
               {displayedCount < visible.length ? (
-                <Button variant="outline" onClick={() => setDisplayedCount((c) => c + PAGE_SIZE)}>
+                <Button
+                  variant="outline"
+                  onClick={() => setDisplayedCount((c) => c + PAGE_SIZE)}
+                >
                   Load more
                 </Button>
               ) : (
                 visible.length > PAGE_SIZE && (
-                  <p className="text-sm text-muted-foreground">That is every matching family.</p>
+                  <p className="text-sm text-muted-foreground">
+                    That is every matching family.
+                  </p>
                 )
               )}
             </div>

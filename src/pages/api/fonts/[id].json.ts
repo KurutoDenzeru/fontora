@@ -18,11 +18,22 @@ export const GET: APIRoute = ({ params }) => {
       url: `/fonts/${font.id}/`,
       embedCssUrl: embedCssUrl([
         font.variable && font.axes?.wght
-          ? { family: font.family, range: [font.axes.wght.min, font.axes.wght.max] }
-          : { family: font.family, weights: [400, 700].filter((w) => font.weights.includes(w)) },
+          ? {
+              family: font.family,
+              range: [font.axes.wght.min, font.axes.wght.max],
+            }
+          : {
+              family: font.family,
+              weights: [400, 700].filter((w) => font.weights.includes(w)),
+            },
       ]),
       embedHost: "https://api.fonts.coollabs.io",
     }),
-    { headers: { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*" } },
+    {
+      headers: {
+        "content-type": "application/json; charset=utf-8",
+        "access-control-allow-origin": "*",
+      },
+    }
   )
 }

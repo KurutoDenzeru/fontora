@@ -24,7 +24,7 @@ export function TypeMarquee({ fontIds }: { fontIds: string[] }) {
             .catch(() => {})
         }
       },
-      { rootMargin: "300px" },
+      { rootMargin: "300px" }
     )
     if (containerRef.current) observer.observe(containerRef.current)
     return () => observer.disconnect()
@@ -35,12 +35,17 @@ export function TypeMarquee({ fontIds }: { fontIds: string[] }) {
     .filter((f): f is FontMeta => f !== undefined)
 
   const strip = (ariaHidden: boolean) => (
-    <div className="flex shrink-0 items-baseline gap-16 pr-16" aria-hidden={ariaHidden}>
+    <div
+      className="flex shrink-0 items-baseline gap-16 pr-16"
+      aria-hidden={ariaHidden}
+    >
       {fontsInStrip.map((font) => (
         <span
           key={font.id}
           className="text-6xl whitespace-nowrap text-foreground/80 md:text-7xl"
-          style={ready.has(font.id) ? { fontFamily: familyCss(font) } : undefined}
+          style={
+            ready.has(font.id) ? { fontFamily: familyCss(font) } : undefined
+          }
         >
           Ag
         </span>
@@ -49,7 +54,11 @@ export function TypeMarquee({ fontIds }: { fontIds: string[] }) {
   )
 
   return (
-    <div ref={containerRef} className="overflow-hidden border-y py-10" aria-label="Typeface showcase">
+    <div
+      ref={containerRef}
+      className="overflow-hidden border-y py-10"
+      aria-label="Typeface showcase"
+    >
       <div className="marquee-track flex w-max">
         {strip(false)}
         {strip(true)}

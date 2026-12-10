@@ -13,7 +13,11 @@ interface SpecimenCardProps {
 }
 
 /** Grid-view specimen card: meta on top, large live preview below. */
-export function SpecimenCard({ font, previewText, previewSize }: SpecimenCardProps) {
+export function SpecimenCard({
+  font,
+  previewText,
+  previewSize,
+}: SpecimenCardProps) {
   const cardRef = useRef<HTMLDivElement>(null)
   const [status, setStatus] = useState<"idle" | "ready" | "error">("idle")
   const [hovered, setHovered] = useState(false)
@@ -27,7 +31,7 @@ export function SpecimenCard({ font, previewText, previewSize }: SpecimenCardPro
           .then(() => setStatus("ready"))
           .catch(() => setStatus("error"))
       },
-      { rootMargin: "200px" },
+      { rootMargin: "200px" }
     )
     if (cardRef.current) observer.observe(cardRef.current)
     return () => observer.disconnect()
@@ -50,7 +54,8 @@ export function SpecimenCard({ font, previewText, previewSize }: SpecimenCardPro
             {font.family}
           </a>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {styleCount(font)} {styleCount(font) === 1 ? "style" : "styles"} · {font.category}
+            {styleCount(font)} {styleCount(font) === 1 ? "style" : "styles"} ·{" "}
+            {font.category}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
@@ -62,8 +67,12 @@ export function SpecimenCard({ font, previewText, previewSize }: SpecimenCardPro
           <Button
             variant="ghost"
             size="icon-sm"
-            className="opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
-            onClick={() => window.dispatchEvent(new CustomEvent("fontora:toggle-select", { detail: font.id }))}
+            className="opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100"
+            onClick={() =>
+              window.dispatchEvent(
+                new CustomEvent("fontora:toggle-select", { detail: font.id })
+              )
+            }
             aria-label={`Add ${font.family} to selection`}
           >
             <Plus />
@@ -85,7 +94,8 @@ export function SpecimenCard({ font, previewText, previewSize }: SpecimenCardPro
             style={{
               fontFamily: status === "ready" ? familyCss(font) : undefined,
               fontSize: `${previewSize}px`,
-              fontWeight: hovered && font.variable && status === "ready" ? 700 : 400,
+              fontWeight:
+                hovered && font.variable && status === "ready" ? 700 : 400,
             }}
           >
             {previewText || SPECIMEN_DEFAULT}
