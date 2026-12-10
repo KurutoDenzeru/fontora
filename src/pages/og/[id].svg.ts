@@ -28,6 +28,9 @@ export const GET: APIRoute = ({ props }) => {
   const stack = stacks[font.category] ?? stacks["sans-serif"]
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#0a0a0a"/><text x="80" y="300" font-family="${esc(stack)}" font-size="110" fill="#fafafa">${esc(font.family)}</text><text x="80" y="380" font-family="Arial, sans-serif" font-size="36" fill="#a3a3a3">${esc(font.category)} · ${font.weights.length} weights · ${esc(font.license)}</text><text x="80" y="560" font-family="Arial, sans-serif" font-size="28" fill="#737373">Fontora — ${esc(font.family)} specimen</text></svg>`
   return new Response(svg, {
-    headers: { "content-type": "image/svg+xml; charset=utf-8", "cache-control": "public, max-age=86400" },
+    headers: {
+      "content-type": "image/svg+xml; charset=utf-8",
+      "cache-control": "public, max-age=86400",
+    },
   })
 }

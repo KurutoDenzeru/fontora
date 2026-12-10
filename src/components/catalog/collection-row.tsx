@@ -28,7 +28,7 @@ export function CollectionRow({ title, tagline, fontIds }: CollectionRowProps) {
             .catch(() => {})
         }
       },
-      { rootMargin: "200px" },
+      { rootMargin: "200px" }
     )
     if (containerRef.current) observer.observe(containerRef.current)
     return () => observer.disconnect()
@@ -51,8 +51,12 @@ export function CollectionRow({ title, tagline, fontIds }: CollectionRowProps) {
             key={font.id}
             href={`/fonts/${font.id}`}
             role="listitem"
-            className="inline-flex items-baseline gap-2 rounded-sm text-lg underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            style={readyIds.has(font.id) ? { fontFamily: familyCss(font) } : undefined}
+            className="inline-flex items-baseline gap-2 rounded-sm text-lg underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            style={
+              readyIds.has(font.id)
+                ? { fontFamily: familyCss(font) }
+                : undefined
+            }
           >
             {font.family}
             {font.variable && (

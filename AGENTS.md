@@ -93,6 +93,7 @@ When you make a mistake or are corrected by the developer, **do not edit this fi
 
 ```md
 ## YYYY-MM-DD — <short title>
+
 **What happened:** Describe the mistake or unexpected behavior.
 **Root cause:** Why it happened.
 **Prevention rule:** What to do differently next time.

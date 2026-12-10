@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from "react"
-import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion } from "motion/react"
+import {
+  animate,
+  motion,
+  useMotionValue,
+  useMotionValueEvent,
+  useReducedMotion,
+} from "motion/react"
 import { ensureFont, familyCss } from "@/lib/font-loader"
 import type { FontMeta } from "@/lib/fonts"
 
@@ -55,7 +61,10 @@ export default function FamilyTitle({ font }: Props) {
       className="pb-1 text-[clamp(2.25rem,9vw,7.5rem)] leading-[1.05] font-medium tracking-tight break-words sm:pb-2"
       style={
         loaded
-          ? { fontFamily: familyCss(font), ...(wghtAxis ? {} : { fontWeight: 400 }) }
+          ? {
+              fontFamily: familyCss(font),
+              ...(wghtAxis ? {} : { fontWeight: 400 }),
+            }
           : undefined
       }
     >

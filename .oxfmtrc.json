@@ -1,0 +1,30 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "endOfLine": "lf",
+  "semi": false,
+  "singleQuote": false,
+  "tabWidth": 2,
+  "trailingComma": "es5",
+  "printWidth": 80,
+  "sortPackageJson": false,
+  "sortTailwindcss": {
+    "stylesheet": "src/styles/global.css",
+    "functions": ["cn", "cva"]
+  },
+  "astro": {},
+  "associations": [
+    {
+      "files": ["*.astro"],
+      "language": "astro"
+    }
+  ],
+  "ignorePatterns": [
+    "src/data/fonts.json",
+    "src/data/variable-axis-map.json",
+    "bun.lock",
+    "dist/",
+    ".astro/",
+    "node_modules/",
+    "coverage/"
+  ]
+}

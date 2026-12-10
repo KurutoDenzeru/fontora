@@ -1,5 +1,15 @@
 import { useState, useSyncExternalStore } from "react"
-import { AtSign, Braces, Check, Copy, Download, Layers, Link2, Share2, X } from "lucide-react"
+import {
+  AtSign,
+  Braces,
+  Check,
+  Copy,
+  Download,
+  Layers,
+  Link2,
+  Share2,
+  X,
+} from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -13,7 +23,14 @@ import {
 } from "@/components/ui/dialog"
 import { Separator } from "@/components/ui/separator"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { fallbackStack, fontsById, embedCssUrl, EMBED_API_HOST, EMBED_CDN_HOST, type FontMeta } from "@/lib/fonts"
+import {
+  fallbackStack,
+  fontsById,
+  embedCssUrl,
+  EMBED_API_HOST,
+  EMBED_CDN_HOST,
+  type FontMeta,
+} from "@/lib/fonts"
 import { downloadSelectionZip } from "@/lib/download"
 
 const STORAGE_KEY = "fontora:selection"
@@ -58,12 +75,14 @@ function subscribe(listener: () => void) {
 if (typeof window !== "undefined") {
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]")
-    if (Array.isArray(stored)) stored.forEach((id) => typeof id === "string" && selected.add(id))
+    if (Array.isArray(stored))
+      stored.forEach((id) => typeof id === "string" && selected.add(id))
   } catch {
     // corrupted storage; start empty
   }
   try {
-    const shared = new URLSearchParams(window.location.search).get("fonts") ?? ""
+    const shared =
+      new URLSearchParams(window.location.search).get("fonts") ?? ""
     shared
       .split(",")
       .map((id) => id.trim())
@@ -81,7 +100,11 @@ if (typeof window !== "undefined") {
 
 const EMPTY_SNAPSHOT: string[] = []
 function useSelectionIds(): string[] {
-  return useSyncExternalStore(subscribe, () => snapshot, () => EMPTY_SNAPSHOT)
+  return useSyncExternalStore(
+    subscribe,
+    () => snapshot,
+    () => EMPTY_SNAPSHOT
+  )
 }
 
 // --- UI ----------------------------------------------------------------------
@@ -92,9 +115,15 @@ function EmbedTabs({ selectedFonts }: { selectedFonts: FontMeta[] }) {
   const cssUrl = embedCssUrl(
     selectedFonts.map((f) =>
       f.variable && f.axes?.wght
-        ? { family: f.family, range: [f.axes.wght.min, f.axes.wght.max] as [number, number] }
-        : { family: f.family, weights: [400, 500, 700].filter((w) => f.weights.includes(w)) },
-    ),
+        ? {
+            family: f.family,
+            range: [f.axes.wght.min, f.axes.wght.max] as [number, number],
+          }
+        : {
+            family: f.family,
+            weights: [400, 500, 700].filter((w) => f.weights.includes(w)),
+          }
+    )
   )
 
   const snippets: Record<string, string> = {
@@ -193,7 +222,8 @@ export function SelectionBag() {
             Your selection
           </DialogTitle>
           <DialogDescription>
-            {selectedFonts.length} {selectedFonts.length === 1 ? "family" : "families"} selected
+            {selectedFonts.length}{" "}
+            {selectedFonts.length === 1 ? "family" : "families"} selected
             <span className="text-muted-foreground/60"> — ready to embed</span>
           </DialogDescription>
         </DialogHeader>
@@ -212,7 +242,9 @@ export function SelectionBag() {
                   >
                     {font.family}
                   </a>
-                  <p className="text-xs text-muted-foreground capitalize">{font.category}</p>
+                  <p className="text-xs text-muted-foreground capitalize">
+                    {font.category}
+                  </p>
                 </div>
                 <Button
                   variant="ghost"
@@ -234,7 +266,12 @@ export function SelectionBag() {
         </div>
 
         <div className="flex shrink-0 flex-col-reverse gap-3 border-t bg-muted/20 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <Button variant="ghost" size="sm" onClick={clearAll} className="w-full sm:w-auto">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={clearAll}
+            className="w-full sm:w-auto"
+          >
             Clear all
           </Button>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
@@ -275,7 +312,11 @@ export function SelectionBag() {
               <Share2 data-icon="inline-start" />
               Share selection
             </Button>
-            <Button onClick={() => setOpen(false)} size="sm" className="w-full sm:w-auto">
+            <Button
+              onClick={() => setOpen(false)}
+              size="sm"
+              className="w-full sm:w-auto"
+            >
               Done
             </Button>
           </div>

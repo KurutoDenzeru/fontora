@@ -4,7 +4,12 @@
  * Loaded faces are cached module-wide; concurrent requests share one promise.
  * Includes opensource fallback CDNs for rate-limit / 404 resilience.
  */
-import { staticFontCandidates, variableFontCandidates, fallbackStack, type FontMeta } from "./fonts"
+import {
+  staticFontCandidates,
+  variableFontCandidates,
+  fallbackStack,
+  type FontMeta,
+} from "./fonts"
 
 const loadedKeys = new Set<string>()
 const pending = new Map<string, Promise<void>>()
@@ -16,8 +21,14 @@ export interface LoadOptions {
   variable?: boolean
 }
 
-function fontFaceDescriptors(font: FontMeta, opts: Required<LoadOptions>): FontFaceDescriptors {
-  const descriptors: FontFaceDescriptors = { style: opts.style, display: "swap" }
+function fontFaceDescriptors(
+  font: FontMeta,
+  opts: Required<LoadOptions>
+): FontFaceDescriptors {
+  const descriptors: FontFaceDescriptors = {
+    style: opts.style,
+    display: "swap",
+  }
   if (opts.variable) {
     // Ranges let the browser interpolate; per-axis files only carry their own axis.
     const wght = font.axes?.wght
@@ -31,11 +42,15 @@ function fontFaceDescriptors(font: FontMeta, opts: Required<LoadOptions>): FontF
 async function tryLoadUrls(
   family: string,
   urls: string[],
-  descriptors: FontFaceDescriptors,
+  descriptors: FontFaceDescriptors
 ): Promise<FontFace> {
   let lastError: unknown
   for (const url of urls) {
-    const face = new FontFace(family, `url("${url}") format("woff2")`, descriptors)
+    const face = new FontFace(
+      family,
+      `url("${url}") format("woff2")`,
+      descriptors
+    )
     try {
       const loaded = await face.load()
       // Some CDNs return HTML 404 page with 200; FontFace may still "load" but check status via loaded check?
@@ -51,7 +66,10 @@ async function tryLoadUrls(
 }
 
 /** Loads and registers one @font-face. Resolves when usable; rejects on network/parse failure. */
-export function ensureFont(font: FontMeta, opts: LoadOptions = {}): Promise<void> {
+export function ensureFont(
+  font: FontMeta,
+  opts: LoadOptions = {}
+): Promise<void> {
   const full: Required<LoadOptions> = {
     weight: opts.weight ?? 400,
     style: opts.style ?? "normal",

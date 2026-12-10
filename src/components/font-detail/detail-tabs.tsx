@@ -30,7 +30,7 @@ export default function DetailTabs({ font }: Props) {
 
   return (
     <Tabs defaultValue="specimen">
-      <TabsList className="-mx-1 w-full justify-start overflow-x-auto rounded-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <TabsList className="-mx-1 w-full [scrollbar-width:none] justify-start overflow-x-auto rounded-md [&::-webkit-scrollbar]:hidden">
         <TabsTrigger value="specimen">
           <Type data-icon="inline-start" />
           Specimen

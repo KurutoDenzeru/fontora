@@ -133,7 +133,8 @@ export const SHOWCASE_IDS = [
 ]
 
 /** Faceted tags for curation filters: fontId → style descriptors. */
-export const tags: Record<string, string[]> = {  inter: ["neo-grotesque", "ui", "variable"],
+export const tags: Record<string, string[]> = {
+  inter: ["neo-grotesque", "ui", "variable"],
   "roboto-flex": ["neo-grotesque", "ui", "variable"],
   archivo: ["grotesque", "condensed-option", "variable"],
   "playfair-display": ["transitional", "high-contrast", "display"],

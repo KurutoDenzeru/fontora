@@ -2,28 +2,53 @@
 import Layout from "@/layouts/main.astro"
 
 const guides = [
-  { slug: "pairing", title: "Pairing fonts that work", blurb: "Contrast, shared structure, and one safe rule for headings and body text." },
-  { slug: "variable-fonts", title: "Variable fonts, in practice", blurb: "Axes, ranges, and font-variation-settings CSS you can ship today." },
-  { slug: "self-hosting", title: "Self-hosting open fonts", blurb: "Download WOFF2 files, write @font-face rules, and preload the one file that matters." },
-  { slug: "licensing", title: "Open font licenses", blurb: "OFL, Apache, and UFL terms in plain language for product teams." },
+  {
+    slug: "pairing",
+    title: "Pairing fonts that work",
+    blurb:
+      "Contrast, shared structure, and one safe rule for headings and body text.",
+  },
+  {
+    slug: "variable-fonts",
+    title: "Variable fonts, in practice",
+    blurb: "Axes, ranges, and font-variation-settings CSS you can ship today.",
+  },
+  {
+    slug: "self-hosting",
+    title: "Self-hosting open fonts",
+    blurb:
+      "Download WOFF2 files, write @font-face rules, and preload the one file that matters.",
+  },
+  {
+    slug: "licensing",
+    title: "Open font licenses",
+    blurb: "OFL, Apache, and UFL terms in plain language for product teams.",
+  },
 ]
 ---
 
-<Layout title="Guides · Fontora" description="Practical notes on pairing, variable fonts, self-hosting, and open font licenses.">
+<Layout
+  title="Guides · Fontora"
+  description="Practical notes on pairing, variable fonts, self-hosting, and open font licenses."
+>
   <div class="py-10 md:py-16">
     <header class="mb-10 max-w-2xl">
       <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">Guides</h1>
-      <p class="mt-4 text-lg text-muted-foreground">Short field notes from the catalog work. Each guide ends with copy-ready CSS.</p>
+      <p class="mt-4 text-lg text-muted-foreground">
+        Short field notes from the catalog work. Each guide ends with copy-ready
+        CSS.
+      </p>
     </header>
     <div class="grid gap-4 sm:grid-cols-2">
-      {
-        guides.map((g) => (
-          <a href={`/guides/${g.slug}/`} class="block rounded-lg border p-6 transition-colors hover:bg-accent/50">
-            <h2 class="text-xl font-medium">{g.title}</h2>
-            <p class="mt-2 text-sm text-muted-foreground">{g.blurb}</p>
-          </a>
-        ))
-      }
+      {guides.map((g) => (
+        <a
+          href={`/guides/${g.slug}/`}
+          class="block rounded-lg border p-6 transition-colors hover:bg-accent/50"
+        >
+          <h2 class="text-xl font-medium">{g.title}</h2>
+          <p class="mt-2 text-sm text-muted-foreground">{g.blurb}</p>
+        </a>
+      ))}
     </div>
   </div>
 </Layout>

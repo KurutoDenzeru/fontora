@@ -5,7 +5,13 @@ import DetailTabs from "@/components/font-detail/detail-tabs"
 import PairingRow from "@/components/font-detail/pairing-row"
 import { SelectButton } from "@/components/select-button"
 import { pairings } from "@/data/curation"
-import { pairCandidates, similarFonts, fonts, fontsById, styleCount } from "@/lib/fonts"
+import {
+  pairCandidates,
+  similarFonts,
+  fonts,
+  fontsById,
+  styleCount,
+} from "@/lib/fonts"
 import { Separator } from "@/components/ui/separator"
 import type { FontMeta } from "@/lib/fonts"
 
@@ -27,13 +33,17 @@ const axisCount = font.axes ? Object.keys(font.axes).length : 0
 const summary = [
   `${font.family} is a free, open-source ${font.category} font with ${styleTotal} ${styleTotal === 1 ? "style" : "styles"}`,
   `licensed under ${font.license}`,
-  ...(font.variable ? [`${axisCount} variable ${axisCount === 1 ? "axis" : "axes"}`] : []),
+  ...(font.variable
+    ? [`${axisCount} variable ${axisCount === 1 ? "axis" : "axes"}`]
+    : []),
 ].join(", ")
 const description = `${summary}. Preview live specimens on Fontora.`
 const curatedPairs = (pairings[font.id] ?? [])
   .map((id) => fontsById.get(id))
   .filter((f): f is FontMeta => f !== undefined)
-const pairFill = pairCandidates(font, 4).filter((f) => !curatedPairs.some((p) => p.id === f.id))
+const pairFill = pairCandidates(font, 4).filter(
+  (f) => !curatedPairs.some((p) => p.id === f.id)
+)
 const pairedFonts = [...curatedPairs, ...pairFill].slice(0, 4)
 const similar = similarFonts(font, 8)
 
@@ -49,14 +59,24 @@ const pageSchema = {
   breadcrumb: {
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", Astro.site).href },
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: new URL("/", Astro.site).href,
+      },
       { "@type": "ListItem", position: 2, name: font.family, item: pageURL },
     ],
   },
 }
 ---
 
-<MainLayout title={`${font.family} · Fontora`} description={description} schema={pageSchema} ogImage={`/og/${font.id}.svg`}>
+<MainLayout
+  title={`${font.family} · Fontora`}
+  description={description}
+  schema={pageSchema}
+  ogImage={`/og/${font.id}.svg`}
+>
   <article class="py-10 md:py-14">
     <a
       href="/"
@@ -78,7 +98,9 @@ const pageSchema = {
       <>
         <Separator className="my-12" />
         <section aria-labelledby="pairings-heading">
-          <h2 id="pairings-heading" class="mb-6 text-lg font-medium">Pairings</h2>
+          <h2 id="pairings-heading" class="mb-6 text-lg font-medium">
+            Pairings
+          </h2>
           <div class="flex flex-col gap-6">
             {pairedFonts.map((paired) => (
               <PairingRow font={font} pairedFont={paired} client:visible />
@@ -90,15 +112,18 @@ const pageSchema = {
 
     <Separator className="my-12" />
     <section aria-labelledby="similar-heading">
-      <h2 id="similar-heading" class="mb-6 text-lg font-medium">Similar families</h2>
+      <h2 id="similar-heading" class="mb-6 text-lg font-medium">
+        Similar families
+      </h2>
       <div class="flex flex-wrap gap-2">
-        {
-          similar.map((f) => (
-            <a href={`/fonts/${f.id}/`} class="rounded-full border px-3 py-1.5 text-sm transition-colors hover:bg-accent">
-              {f.family}
-            </a>
-          ))
-        }
+        {similar.map((f) => (
+          <a
+            href={`/fonts/${f.id}/`}
+            class="rounded-full border px-3 py-1.5 text-sm transition-colors hover:bg-accent"
+          >
+            {f.family}
+          </a>
+        ))}
       </div>
     </section>
   </article>

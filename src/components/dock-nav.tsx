@@ -22,7 +22,7 @@ export function DockNav() {
         transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
         whileHover={reduce ? undefined : { scale: 1.03 }}
         whileTap={reduce ? undefined : { scale: 0.96 }}
-        className="group flex h-12 items-center gap-2.5 rounded-full border bg-background/70 pl-2 pr-4 shadow-md shadow-black/5 backdrop-blur-xl"
+        className="group flex h-12 items-center gap-2.5 rounded-full border bg-background/70 pr-4 pl-2 shadow-md shadow-black/5 backdrop-blur-xl"
       >
         <img
           src="/brand-128.png"
@@ -34,7 +34,9 @@ export function DockNav() {
           decoding="async"
           fetchPriority="high"
         />
-        <span className="text-[15px] font-semibold tracking-tight">Fontora</span>
+        <span className="text-[15px] font-semibold tracking-tight">
+          Fontora
+        </span>
       </motion.a>
 
       <motion.div
@@ -49,7 +51,10 @@ export function DockNav() {
           href="https://github.com/KurutoDenzeru/fontora"
           target="_blank"
           rel="noreferrer"
-          className={buttonVariants({ variant: "ghost", className: "h-8 rounded-full px-3" })}
+          className={buttonVariants({
+            variant: "ghost",
+            className: "h-8 rounded-full px-3",
+          })}
         >
           <FaGithub data-icon="inline-start" />
           GitHub
