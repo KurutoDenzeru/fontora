@@ -11,7 +11,27 @@ const GLYPHS = [
   ...Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i)),
   ...Array.from({ length: 26 }, (_, i) => String.fromCharCode(97 + i)),
   ...Array.from({ length: 10 }, (_, i) => String.fromCharCode(48 + i)),
-  ...[..."!?", "&", "@", "#", "%", "$", "§", "¶", "†", "‡", "©", "®", "™", "°", "•", "·", "–", "…"],
+  ...[
+    // oxlint-disable-next-line typescript/no-misused-spread -- code points intended
+    ..."!?",
+    "&",
+    "@",
+    "#",
+    "%",
+    "$",
+    "§",
+    "¶",
+    "†",
+    "‡",
+    "©",
+    "®",
+    "™",
+    "°",
+    "•",
+    "·",
+    "–",
+    "…",
+  ],
 ]
 
 export default function GlyphGrid({ font }: Props) {
