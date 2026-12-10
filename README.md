@@ -18,6 +18,10 @@
 - **Smart Browsing** — Search plus filters by category, writing system, weights, and variable support.
 - **Selection Bag** — Collect fonts as you browse, then review and compare your picks in one tray.
 - **Responsive & Accessible** — Mobile-first UI with dark, light, and system themes built with Tailwind and shadcn/ui.
+- **Download & Self-Host** — One-click ZIP downloads of WOFF2 files per family or per selection, plus `@font-face`, preload, CSS variable, and Tailwind snippets. Embeds stay on the privacy-friendly Coollabs Fonts CSS API (`api.fonts.coollabs.io`).
+- **Compare & Local Test** — Side-by-side compare for up to four families at `/compare`, and a local-file tester at `/test-local` that never uploads your font.
+- **Catalog API & RSS** — JSON endpoints at `/api/fonts.json` and `/api/fonts/[id].json`, plus a newest-families feed at `/feed.xml`.
+- **Discovery Pages** — Collections, categories, scripts, variable fonts, and trending indexes with live specimen cards and per-family social images.
 
 ## 🧱 Tech Stack
 

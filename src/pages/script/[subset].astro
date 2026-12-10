@@ -1,0 +1,34 @@
+---
+import Layout from "@/layouts/main.astro"
+import { SpecimenCard } from "@/components/catalog/specimen-card"
+import { fonts, subsets, SPECIMEN_DEFAULT } from "@/lib/fonts"
+
+export function getStaticPaths() {
+  return subsets.map((s) => ({
+    params: { subset: s.id },
+    props: { subset: s.id, members: fonts.filter((f) => f.subsets.includes(s.id)) },
+  }))
+}
+
+const { subset, members } = Astro.props
+const label = subset.replaceAll("-", " ")
+---
+
+<Layout title={`${label} fonts · Fontora`} description={`Browse ${members.length} open-source families with ${label} coverage.`}>
+  <div class="py-10 md:py-16">
+    <a href="/script/" class="mb-8 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+      <span aria-hidden="true">&larr;</span> All scripts
+    </a>
+    <header class="mb-10 max-w-2xl">
+      <h1 class="text-4xl font-semibold tracking-tight capitalize sm:text-5xl">{label} fonts</h1>
+      <p class="mt-4 text-lg text-muted-foreground">{members.length.toLocaleString()} families cover {label}.</p>
+    </header>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" role="list" aria-label={`${label} families`}>
+      {
+        members.map((font) => (
+          <SpecimenCard font={font} previewText={SPECIMEN_DEFAULT} previewSize={40} client:visible />
+        ))
+      }
+    </div>
+  </div>
+</Layout>

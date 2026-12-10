@@ -1,0 +1,14 @@
+---
+import Layout from "@/layouts/main.astro"
+import { CompareBoard } from "@/components/compare/compare-board"
+---
+
+<Layout title="Compare fonts · Fontora" description="Compare up to four open-source families side by side with shared text and size.">
+  <div class="py-10 md:py-16">
+    <header class="mx-auto mb-10 max-w-2xl text-center">
+      <h1 class="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">Compare fonts</h1>
+      <p class="mt-4 text-lg text-muted-foreground">Set the same text and size for each family. Copy the link to share a shortlist.</p>
+    </header>
+    <CompareBoard client:load />
+  </div>
+</Layout>

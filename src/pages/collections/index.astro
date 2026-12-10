@@ -1,0 +1,33 @@
+---
+import Layout from "@/layouts/main.astro"
+import { collections } from "@/data/curation"
+import { fontsById } from "@/lib/fonts"
+---
+
+<Layout title="Collections · Fontora" description="Hand-picked open-source font collections from the Fontora editors.">
+  <div class="py-10 md:py-16">
+    <header class="mb-10 max-w-2xl">
+      <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">Collections</h1>
+      <p class="mt-4 text-lg text-muted-foreground">Short, opinionated sets for common jobs: interfaces, editorial pages, posters, and code.</p>
+    </header>
+    <div class="grid gap-4 sm:grid-cols-2">
+      {
+        collections.map((collection) => (
+          <a
+            href={`/collections/${collection.slug}/`}
+            class="group rounded-lg border p-6 transition-colors hover:bg-accent/50"
+          >
+            <h2 class="text-xl font-medium group-hover:underline">{collection.title}</h2>
+            <p class="mt-2 text-sm text-muted-foreground">{collection.tagline}</p>
+            <p class="mt-4 text-sm">
+              {(collection.fontIds ?? [])
+                .map((id) => fontsById.get(id)?.family)
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</Layout>

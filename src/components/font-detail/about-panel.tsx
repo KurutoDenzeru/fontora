@@ -67,6 +67,13 @@ export default function AboutPanel({ font }: Props) {
         <h3 className="mb-1 text-base font-medium">Details</h3>
         <dl className="flex flex-col divide-y">
           <MetaRow label="Category">{font.category}</MetaRow>
+          {font.designer && <MetaRow label="Designer">{font.designer}</MetaRow>}
+          {font.popularity !== undefined && <MetaRow label="Popularity rank">#{font.popularity}</MetaRow>}
+          {font.stroke && <MetaRow label="Stroke">{font.stroke}</MetaRow>}
+          {font.classifications && font.classifications.length > 0 && (
+            <MetaRow label="Classifications">{font.classifications.join(", ")}</MetaRow>
+          )}
+          {font.version && <MetaRow label="Version">{font.version}</MetaRow>}
           <MetaRow label="Weights">{font.weights.join(", ")}</MetaRow>
           <MetaRow label="Styles">{font.styles.join(", ")}</MetaRow>
           <MetaRow label="Subsets">{font.subsets.join(", ")}</MetaRow>
@@ -85,12 +92,12 @@ export default function AboutPanel({ font }: Props) {
           </MetaRow>
           <MetaRow label="Source">
             <a
-              href="https://github.com/google/fonts"
+              href={font.source ?? "https://github.com/google/fonts"}
               target="_blank"
               rel="noreferrer"
               className="underline-offset-4 hover:underline"
             >
-              google/fonts
+              {font.source ? font.source.replace("https://github.com/", "").replace("http://github.com/", "") : "google/fonts"}
             </a>
           </MetaRow>
           {fontTags.length > 0 && (

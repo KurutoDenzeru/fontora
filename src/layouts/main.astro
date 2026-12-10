@@ -10,18 +10,21 @@ interface Props {
   description?: string
   /** Page-specific JSON-LD schema, rendered alongside the site-wide WebSite schema. */
   schema?: Record<string, unknown>
+  /** Absolute or root-relative social image path. Defaults to the site-wide card. */
+  ogImage?: string
 }
 
 const {
   title = "Fontora · A curated font catalog",
   description = "Browse, test, and pair 1,900+ open-source fonts. Live specimens, variable axis playgrounds, and embed snippets.",
   schema,
+  ogImage: ogImageProp,
 } = Astro.props
 
 const siteName = "Fontora"
 const author = "Kurt Calacday"
 const canonicalURL = new URL(Astro.url.pathname, Astro.site)
-const ogImage = new URL("/OpenGraph.webp", Astro.site)
+const ogImage = ogImageProp ? new URL(ogImageProp, Astro.site) : new URL("/OpenGraph.webp", Astro.site)
 const ogImageAlt = "Fontora — a curated catalog of 1,900+ open-source fonts"
 
 const websiteSchema = {

@@ -45,6 +45,11 @@ export default function SpecimenTab({ font }: Props) {
   const [weight, setWeight] = useState("400")
   const [values, setValues] = useState<Record<string, number>>(defaults)
   const [preview, setPreview] = useState("")
+  const [letterSpacing, setLetterSpacing] = useState(0)
+  const [lineHeight, setLineHeight] = useState(1.4)
+  const [align, setAlign] = useState<"left" | "center" | "right">("left")
+  const [canvas, setCanvas] = useState<"light" | "dark">("light")
+  const [features, setFeatures] = useState({ liga: true, kern: true, tnum: false, frac: false, smcp: false })
 
   const style = italic ? "italic" : "normal"
 
@@ -61,13 +66,37 @@ export default function SpecimenTab({ font }: Props) {
     }
   }, [font, style, weight])
 
+  const featureCss = Object.entries(features)
+    .map(([tag, on]) => `"${tag}" ${on ? 1 : 0}`)
+    .join(", ")
+
   const previewStyle: React.CSSProperties = {
     fontFamily: loaded ? familyCss(font) : undefined,
     fontStyle: style,
     fontSize: `${size}px`,
+    letterSpacing: `${letterSpacing}px`,
+    lineHeight,
+    textAlign: align,
+    fontFeatureSettings: featureCss,
     ...(font.variable
       ? { fontVariationSettings: variationSettings(values) }
       : { fontWeight: Number(weight) }),
+  }
+
+  const copyCss = async () => {
+    const lines = [
+      `font-family: ${familyCss(font)};`,
+      `font-size: ${size}px;`,
+      `letter-spacing: ${letterSpacing}px;`,
+      `line-height: ${lineHeight};`,
+      `font-feature-settings: ${featureCss};`,
+      ...(font.variable ? [`font-variation-settings: ${variationSettings(values)};`] : []),
+    ]
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"))
+    } catch {
+      /* clipboard unavailable in some embeds */
+    }
   }
 
   const displayText = preview.trim() ? preview : SPECIMEN_DEFAULT
@@ -164,10 +193,67 @@ export default function SpecimenTab({ font }: Props) {
             Italic
           </label>
         )}
+
+        <div className="flex flex-col gap-2">
+          <span className="text-sm text-muted-foreground">Letter spacing</span>
+          <Slider min={-2} max={12} step={0.5} value={[letterSpacing]} onValueChange={(v) => setLetterSpacing(Array.isArray(v) ? v[0] : v)} aria-label="Letter spacing" />
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <span className="text-sm text-muted-foreground">Line height</span>
+          <Slider min={0.9} max={2} step={0.1} value={[lineHeight]} onValueChange={(v) => setLineHeight(Array.isArray(v) ? v[0] : v)} aria-label="Line height" />
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <span className="text-sm text-muted-foreground">Align</span>
+          <ToggleGroup value={[align]} onValueChange={(v) => v.length > 0 && setAlign(v[0] as typeof align)}>
+            <ToggleGroupItem value="left" variant="outline" size="sm">Left</ToggleGroupItem>
+            <ToggleGroupItem value="center" variant="outline" size="sm">Center</ToggleGroupItem>
+            <ToggleGroupItem value="right" variant="outline" size="sm">Right</ToggleGroupItem>
+          </ToggleGroup>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <span className="text-sm text-muted-foreground">Canvas</span>
+          <ToggleGroup value={[canvas]} onValueChange={(v) => v.length > 0 && setCanvas(v[0] as typeof canvas)}>
+            <ToggleGroupItem value="light" variant="outline" size="sm">Light</ToggleGroupItem>
+            <ToggleGroupItem value="dark" variant="outline" size="sm">Dark</ToggleGroupItem>
+          </ToggleGroup>
+        </div>
+
+        <fieldset className="flex flex-col gap-2">
+          <legend className="text-sm text-muted-foreground">OpenType features</legend>
+          {(
+            [
+              ["liga", "Ligatures"],
+              ["kern", "Kerning"],
+              ["tnum", "Tabular figures"],
+              ["frac", "Fractions"],
+              ["smcp", "Small caps"],
+            ] as const
+          ).map(([tag, label]) => (
+            <label key={tag} className="flex w-fit items-center gap-2 text-sm">
+              <Switch
+                checked={features[tag as keyof typeof features]}
+                onCheckedChange={(on) => setFeatures((prev) => ({ ...prev, [tag]: on }))}
+                aria-label={label}
+              />
+              {label}
+            </label>
+          ))}
+        </fieldset>
+
+        <Button type="button" variant="outline" onClick={copyCss}>
+          Copy current CSS
+        </Button>
       </aside>
 
       <div className="flex min-w-0 flex-col gap-6 md:gap-10">
-        <div className="rounded-md border p-4 sm:p-6">
+        <div
+          className={
+            canvas === "dark" ? "rounded-md border bg-neutral-950 p-4 text-neutral-50 sm:p-6" : "rounded-md border p-4 sm:p-6"
+          }
+        >
           <p className="leading-relaxed break-words whitespace-pre-wrap" style={previewStyle}>
             {displayText}
           </p>

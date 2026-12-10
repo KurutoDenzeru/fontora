@@ -7,6 +7,7 @@ import {
   MAX_STYLE_COUNT,
   SPECIMEN_DEFAULT,
   fontsById,
+  licenses,
   subsets,
   type AppearanceTag,
   type SidebarFilters,
@@ -73,7 +74,8 @@ export function FilterSidebar({
     value.categories.length > 0 ||
     value.subset !== "all" ||
     value.appearance.length > 0 ||
-    value.minStyles > 1
+    value.minStyles > 1 ||
+    value.license !== "all"
 
   return (
     <div className="flex flex-col gap-8">
@@ -192,6 +194,23 @@ export function FilterSidebar({
             aria-label="Minimum number of styles"
           />
         </div>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h3 className="text-sm font-medium">License</h3>
+        <Select value={value.license} onValueChange={(license) => onChange({ ...value, license: license ?? "all" })}>
+          <SelectTrigger className="w-full" aria-label="License">
+            <SelectValue>{value.license === "all" ? "All licenses" : value.license}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All licenses</SelectItem>
+            {licenses.map((l) => (
+              <SelectItem key={l.id} value={l.id}>
+                {l.id} ({l.count.toLocaleString()})
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </section>
 
       {isDirty && (

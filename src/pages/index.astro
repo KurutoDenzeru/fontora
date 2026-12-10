@@ -21,7 +21,7 @@ import { TypeMarquee } from "@/components/catalog/type-marquee"
       <TypeMarquee fontIds={SHOWCASE_IDS} client:visible />
     </div>
 
-    <div class="mt-4">
+    <div id="collections" class="mt-4 scroll-mt-24">
       {collections.map((collection) => (
         <CollectionRow
           client:visible
