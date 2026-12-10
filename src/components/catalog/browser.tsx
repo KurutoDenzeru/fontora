@@ -77,7 +77,7 @@ export function CatalogBrowser() {
   // Hydrate from URL after mount (server render has no location) and subscribe
   // to the hero search field. setState here is post-mount hydration sync.
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // oxlint-disable-next-line react/set-state-in-effect
     setState(readUrlState())
 
     const onSearch = (event: Event) => {

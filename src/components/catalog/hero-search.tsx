@@ -11,7 +11,7 @@ export function HeroSearch() {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("q") ?? ""
     if (q) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+      // oxlint-disable-next-line react/set-state-in-effect -- hydrate from URL after mount
       setQuery(q)
     }
     const onSearch = (event: Event) => {

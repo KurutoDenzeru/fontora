@@ -41,7 +41,7 @@ export default function EmbedPanel({ font }: Props) {
   useEffect(() => {
     if (!firstUrl) return
     let alive = true
-    fetchFileSizeKb(firstUrl).then((kb) => {
+    void fetchFileSizeKb(firstUrl).then((kb) => {
       if (alive) setSizeKb(kb)
     })
     return () => {
@@ -123,7 +123,7 @@ export default function EmbedPanel({ font }: Props) {
     }
     return () => observer.disconnect()
     // Sections are stable per font page.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [font.id])
 
   const copy = async (section: (typeof sections)[number]) => {

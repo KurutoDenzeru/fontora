@@ -31,13 +31,13 @@ export function KineticHero() {
   // competes with LCP bandwidth. The next face warms ahead of each transition.
   useEffect(() => {
     if (showcase[0]) warm(showcase[0])
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [])
 
   useEffect(() => {
     const next = showcase[(index + 1) % showcase.length]
     if (next && !ready.has(next.id)) warm(next)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [index])
 
   useEffect(() => {

@@ -50,7 +50,7 @@ export default function StyleList({ font, specimen = SPECIMEN_DEFAULT }: Props) 
     root.querySelectorAll("[data-key]").forEach((el) => observer.observe(el))
     return () => observer.disconnect()
     // combos is derived from font; both stable per page.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [font])
 
   return (

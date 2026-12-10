@@ -56,7 +56,7 @@ export function FilterSidebar({
   // Warm the five sample faces once so chips render in their own category's style.
   useEffect(() => {
     let active = true
-    Promise.all(
+    void Promise.all(
       CATEGORY_CHIPS.map((chip) => {
         const font = fontsById.get(chip.sampleFont)
         return font ? ensureFont(font).catch(() => {}) : Promise.resolve()

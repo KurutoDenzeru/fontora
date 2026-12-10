@@ -62,7 +62,7 @@ export function CompareBoard() {
   useEffect(() => {
     // Hydrate from URL after mount (server render has no location).
     const fromUrl = idsFromUrl()
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // oxlint-disable-next-line react/set-state-in-effect
     if (fromUrl.length) setIds(fromUrl)
   }, [])
 

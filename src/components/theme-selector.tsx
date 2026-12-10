@@ -15,7 +15,7 @@ export function ThemeSelector() {
 
   useEffect(() => {
     const stored = (localStorage.getItem("fontora:theme") as Theme | null) ?? "system"
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate from localStorage after mount
+    // oxlint-disable-next-line react/set-state-in-effect -- hydrate from localStorage after mount
     setTheme(stored)
     applyTheme(stored)
 

@@ -11,8 +11,10 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "lint": "eslint .",
-    "format": "prettier --write \"**/*.{ts,tsx,astro}\"",
+    "lint": "oxlint --type-aware --type-check",
+    "lint:fix": "oxlint --fix",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
     "typecheck": "astro check",
     "sync:fonts": "bun scripts/sync-fonts.ts"
   },

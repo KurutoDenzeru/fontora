@@ -21,7 +21,7 @@ export default function PairingRow({ font, pairedFont }: Props) {
       ([entry]) => {
         if (!entry.isIntersecting) return
         observer.disconnect()
-        Promise.all([
+        void Promise.all([
           ensureFont(font, { weight: 600 }).catch(() => {}),
           ensureFont(pairedFont).catch(() => {}),
         ]).then(() => setLoaded(true))
