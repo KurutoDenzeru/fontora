@@ -6,7 +6,9 @@ type Theme = "system" | "light" | "dark"
 
 function applyTheme(theme: Theme) {
   const isDark =
-    theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches)
+    theme === "dark" ||
+    (theme === "system" &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches)
   document.documentElement.classList.toggle("dark", isDark)
 }
 
@@ -14,14 +16,16 @@ export function ThemeSelector() {
   const [theme, setTheme] = useState<Theme>("system")
 
   useEffect(() => {
-    const stored = (localStorage.getItem("fontora:theme") as Theme | null) ?? "system"
+    const stored =
+      (localStorage.getItem("fontora:theme") as Theme | null) ?? "system"
     // oxlint-disable-next-line react/set-state-in-effect -- hydrate from localStorage after mount
     setTheme(stored)
     applyTheme(stored)
 
     const media = window.matchMedia("(prefers-color-scheme: dark)")
     const onChange = () => {
-      const current = (localStorage.getItem("fontora:theme") as Theme | null) ?? "system"
+      const current =
+        (localStorage.getItem("fontora:theme") as Theme | null) ?? "system"
       if (current === "system") applyTheme("system")
     }
     media.addEventListener("change", onChange)

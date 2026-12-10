@@ -27,7 +27,7 @@ export default function GlyphGrid({ font }: Props) {
           .then(() => setLoaded(true))
           .catch(() => setLoaded(true))
       },
-      { rootMargin: "200px" },
+      { rootMargin: "200px" }
     )
     if (containerRef.current) observer.observe(containerRef.current)
     return () => observer.disconnect()
@@ -43,7 +43,7 @@ export default function GlyphGrid({ font }: Props) {
       {GLYPHS.map((glyph) => (
         <div
           key={glyph}
-          className="flex size-11 sm:size-12 items-center justify-center rounded-md border text-2xl transition-colors hover:bg-accent"
+          className="flex size-11 items-center justify-center rounded-md border text-2xl transition-colors hover:bg-accent sm:size-12"
           role="listitem"
           style={loaded ? { fontFamily: familyCss(font) } : undefined}
         >

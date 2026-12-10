@@ -13,9 +13,15 @@ interface Combo {
   style: "normal" | "italic"
 }
 
-export default function StyleList({ font, specimen = SPECIMEN_DEFAULT }: Props) {
+export default function StyleList({
+  font,
+  specimen = SPECIMEN_DEFAULT,
+}: Props) {
   const combos: Combo[] = font.weights.flatMap((weight) =>
-    font.styles.map((style) => ({ weight, style: style as "normal" | "italic" })),
+    font.styles.map((style) => ({
+      weight,
+      style: style as "normal" | "italic",
+    }))
   )
   const [ready, setReady] = useState<ReadonlySet<string>>(new Set())
   const rootRef = useRef<HTMLDivElement>(null)
@@ -24,7 +30,8 @@ export default function StyleList({ font, specimen = SPECIMEN_DEFAULT }: Props) 
     const root = rootRef.current
     if (!root) return
 
-    const markReady = (key: string) => setReady((prev) => new Set(prev).add(key))
+    const markReady = (key: string) =>
+      setReady((prev) => new Set(prev).add(key))
 
     const load = (combo: Combo, key: string) => {
       // Variable fonts: one file covers every weight; rows differentiate via CSS fontWeight.
@@ -44,7 +51,7 @@ export default function StyleList({ font, specimen = SPECIMEN_DEFAULT }: Props) 
           load(combo, el.dataset.key as string)
         }
       },
-      { rootMargin: "100px" },
+      { rootMargin: "100px" }
     )
 
     root.querySelectorAll("[data-key]").forEach((el) => observer.observe(el))
@@ -58,7 +65,13 @@ export default function StyleList({ font, specimen = SPECIMEN_DEFAULT }: Props) 
       {combos.map((combo, index) => {
         const key = `${combo.weight}-${combo.style}`
         return (
-          <div key={key} data-key={key} data-index={index} className="flex items-baseline gap-6 py-4" role="listitem">
+          <div
+            key={key}
+            data-key={key}
+            data-index={index}
+            className="flex items-baseline gap-6 py-4"
+            role="listitem"
+          >
             <div className="flex w-24 shrink-0 items-baseline gap-2 text-xs text-muted-foreground">
               <span className="tabular-nums">{combo.weight}</span>
               {combo.style === "italic" && <span>Italic</span>}

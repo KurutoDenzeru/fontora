@@ -35,14 +35,17 @@ export function HeroSearch() {
   return (
     <div className="w-full">
       <div className="relative flex items-center rounded-xs border bg-card shadow-xs">
-        <Search className="pointer-events-none absolute left-4 size-4 text-muted-foreground" aria-hidden="true" />
+        <Search
+          className="pointer-events-none absolute left-4 size-4 text-muted-foreground"
+          aria-hidden="true"
+        />
         <input
           type="search"
           value={query}
           onChange={(e) => emit(e.target.value)}
           placeholder="Search families"
           aria-label="Search font families"
-          className="h-12 w-full bg-transparent pl-11 pr-10 text-sm outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+          className="h-12 w-full bg-transparent pr-10 pl-11 text-sm outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
         />
         {query && (
           <button
